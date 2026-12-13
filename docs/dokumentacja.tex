@@ -1,0 +1,825 @@
+% Dokumentacja projektu: Panel administracyjny sklepu zoologicznego
+% Kompilacja: xelatex dokumentacja.tex (dwukrotnie – spis treści)
+\documentclass[12pt,a4paper,oneside]{report}
+
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setmonofont{Consolas}[Scale=0.85]
+\usepackage[polish]{babel}
+\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\emergencystretch}{3em}
+\usepackage{xurl}
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.multipart,shapes.geometric,fit,calc}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- Nagłówki rozdziałów ----------
+\titleformat{\chapter}{\normalfont\fontsize{14}{16}\bfseries}{\thechapter.}{0.5em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\titleformat{\section}{\normalfont\fontsize{13}{15}\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\fontsize{12}{14}\bfseries\itshape}{\thesubsection.}{0.5em}{}
+\renewcommand{\cftchapdotsep}{\cftdotsep}
+\renewcommand{\cftchapfont}{\normalfont\bfseries}
+\renewcommand{\cftchappagefont}{\normalfont\bfseries}
+\renewcommand{\cftchapaftersnum}{.}
+\renewcommand{\cftsecaftersnum}{.}
+\renewcommand{\cftsubsecaftersnum}{.}
+\setcounter{tocdepth}{2}
+\renewcommand{\cfttoctitlefont}{\normalfont\fontsize{14}{16}\bfseries}
+\renewcommand{\cftloftitlefont}{\normalfont\fontsize{14}{16}\bfseries}
+\renewcommand{\cftlottitlefont}{\normalfont\fontsize{14}{16}\bfseries}
+\setlength{\cftbeforetoctitleskip}{0pt}
+\setlength{\cftbeforeloftitleskip}{0pt}
+\setlength{\cftbeforelottitleskip}{0pt}
+
+% ---------- Numeracja stron ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ---------- Podpisy rysunków i tabel ----------
+\usepackage[labelsep=period,font=small,justification=centering,singlelinecheck=false]{caption}
+\captionsetup[figure]{name=Rysunek,position=below,skip=6pt}
+\captionsetup[table]{name=Tabela,position=above,skip=6pt}
+\captionsetup[lstlisting]{skip=4pt}
+\renewcommand{\thefigure}{\arabic{figure}}
+\renewcommand{\thetable}{\arabic{table}}
+% numeracja listingów ustawiana na początku dokumentu
+\usepackage{chngcntr}
+\counterwithout{figure}{chapter}
+\counterwithout{table}{chapter}
+\counterwithout{footnote}{chapter}
+\AtBeginDocument{\counterwithout{lstlisting}{chapter}\renewcommand{\thelstlisting}{\arabic{lstlisting}}}
+\newcommand{\zrodlo}[1]{\par\vspace{2pt}{\centering\small Źródło: #1\par}}
+
+\renewcommand{\listfigurename}{Spis rysunków}
+\renewcommand{\listtablename}{Spis tabel}
+\renewcommand{\lstlistlistingname}{Spis listingów}
+\renewcommand{\cftfigpresnum}{Rysunek~}
+\renewcommand{\cfttabpresnum}{Tabela~}
+\renewcommand{\cftfigaftersnum}{.}
+\renewcommand{\cfttabaftersnum}{.}
+\setlength{\cftfignumwidth}{5.6em}
+\setlength{\cfttabnumwidth}{5em}
+
+% ---------- Listingi kodu C# ----------
+\definecolor{kw}{RGB}{0,70,160}
+\definecolor{cm}{RGB}{0,120,60}
+\definecolor{st}{RGB}{160,40,40}
+\definecolor{bg}{RGB}{247,248,250}
+\newcommand{\cmt}[1]{{\ttfamily\footnotesize\color{cm}\itshape #1}}
+\newcommand{\dq}{\char34\relax}
+\newcommand{\str}[1]{{\ttfamily\footnotesize\color{st}#1}}
+\lstset{
+  language=[Sharp]C,
+  basicstyle=\ttfamily\footnotesize\setstretch{1},
+  keywordstyle=\color{kw}\bfseries,
+  commentstyle=\color{cm}\itshape,
+  stringstyle=\color{st},
+  backgroundcolor=\color{bg},
+  frame=single, rulecolor=\color{black!25},
+  numbers=left, numberstyle=\tiny\color{black!50}, numbersep=6pt,
+  xleftmargin=1.6em, framexleftmargin=1.4em,
+  breaklines=true, showstringspaces=false, tabsize=4, columns=fullflexible, keepspaces=true,
+  morekeywords={var,get,set,init,record,override,abstract,virtual,sealed,readonly,yield,nameof,is,not,and,or,when,required},
+  extendedchars=false,
+  escapeinside={(*}{*)}
+}
+
+\tikzset{
+  cls/.style={draw, rectangle split, rectangle split parts=2, rectangle split part fill={black!8,white},
+              font=\footnotesize, align=left, rectangle split part align={center,left}, inner sep=3pt, text width=#1},
+  cls/.default=3.2cm,
+  inh/.style={-{Triangle[open,length=7pt,width=7pt]}, thick},
+  impl/.style={-{Triangle[open,length=7pt,width=7pt]}, thick, dashed},
+  assoc/.style={-, thick},
+  tbl/.style={draw, rectangle split, rectangle split parts=2, rectangle split part fill={black!10,white},
+              font=\scriptsize, align=left, rectangle split part align={center,left}, inner sep=3pt, text width=#1},
+  tbl/.default=3.6cm
+}
+
+\begin{document}
+
+% ======================= STRONA TYTUŁOWA =======================
+\begin{titlepage}
+\begin{center}
+\setstretch{1.15}
+{\large\bfseries WYŻSZA SZKOŁA INFORMATYKI I ZARZĄDZANIA\\ z siedzibą w Rzeszowie\par}
+\vspace{0.4cm}
+{\large KOLEGIUM INFORMATYKI STOSOWANEJ\par}
+\vspace{1.2cm}
+{\large Kierunek: \textbf{INFORMATYKA}\par}
+\vspace{2.8cm}
+{\Large Oleksii Davydenko\par}
+\vspace{0.2cm}
+{\large Nr albumu: 73053\par}
+\vspace{2.2cm}
+{\LARGE\bfseries Panel administracyjny sklepu zoologicznego\par}
+\vspace{0.6cm}
+{\large System ewidencji asortymentu, stanów magazynowych, dostawców\\ oraz realizacji zamówień klientów\par}
+\vspace{1.4cm}
+{\large Dokumentacja projektu zaliczeniowego\\ z przedmiotu \textit{Programowanie obiektowe}\par}
+\vfill
+\begin{flushright}
+\large Prowadzący: \rule{6cm}{0.4pt}
+\end{flushright}
+\vspace{1.8cm}
+{\large Rzeszów 2026\par}
+\end{center}
+\end{titlepage}
+
+% ======================= SPIS TREŚCI =======================
+\setcounter{page}{2}
+\tableofcontents
+\clearpage
+
+% ======================= WSTĘP =======================
+\chapter*{Wstęp}
+\addcontentsline{toc}{chapter}{Wstęp}
+
+Sklep zoologiczny, nawet niewielki, prowadzi sprzedaż kilkuset pozycji asortymentowych o bardzo zróżnicowanym charakterze. Obok karm, które mają określoną gramaturę i termin przydatności, w ofercie znajdują się akcesoria (smycze, legowiska, klatki, zabawki) oraz preparaty i leki weterynaryjne, z których część może być wydawana wyłącznie na receptę. Towar zamawiany jest u kilku hurtowni, a klienci coraz częściej składają zamówienia telefonicznie lub przez internet i oczekują informacji o dostępności produktów. Prowadzenie takiej ewidencji w arkuszu kalkulacyjnym lub w zeszycie szybko prowadzi do rozbieżności pomiędzy stanem ewidencyjnym a rzeczywistym.
+
+Celem projektu było zaprojektowanie i zaimplementowanie aplikacji desktopowej \textit{ZooAdmin} – panelu administracyjnego sklepu zoologicznego, który pozwala w jednym miejscu prowadzić ewidencję asortymentu, kontrolować stany magazynowe, zarządzać danymi dostawców i klientów oraz obsługiwać pełny cykl realizacji zamówienia. Aplikacja została napisana w języku C\# na platformie .NET z interfejsem graficznym Windows Forms, a dane przechowywane są w relacyjnej bazie SQLite.
+
+Projekt realizuje jednocześnie cel dydaktyczny: praktyczne zastosowanie paradygmatu programowania obiektowego, w szczególności jego czterech filarów – abstrakcji, dziedziczenia, polimorfizmu i hermetyzacji\footnote{Por. J. Albahari, \textit{C\# 10 w pigułce}, Helion, Gliwice 2022.}. W kodzie wykorzystano również klasyczne wzorce projektowe: metodę szablonową, metodę wytwórczą\footnote{E. Gamma, R. Helm, R. Johnson, J. Vlissides, \textit{Wzorce projektowe. Elementy oprogramowania obiektowego wielokrotnego użytku}, Helion, Gliwice 2010.} oraz repozytorium\footnote{M. Fowler, \textit{Patterns of Enterprise Application Architecture}, Addison-Wesley, Boston 2002.}.
+
+Dokumentacja składa się z siedmiu rozdziałów. Rozdział pierwszy przedstawia założenia projektu, a drugi – problem, który aplikacja rozwiązuje. W rozdziale trzecim zamieszczono harmonogram prac. Rozdziały czwarty i piąty zawierają wymagania funkcjonalne i niefunkcjonalne. Rozdział szósty opisuje warstwę wizualną, a siódmy – architekturę, model danych i wewnętrzną logikę działania programu. Całość zamykają podsumowanie i streszczenie.
+
+% ======================= 1. ZAŁOŻENIA =======================
+\chapter{Opis założeń projektu}
+
+\section{Cel i zakres projektu}
+
+Celem projektu jest aplikacja wspierająca pracownika lub właściciela sklepu zoologicznego w codziennej administracji. Zakres funkcjonalny obejmuje pięć modułów:
+\begin{itemize}
+  \item \textbf{Pulpit} – zestawienie najważniejszych wskaźników oraz listy produktów wymagających zamówienia u dostawcy;
+  \item \textbf{Asortyment} – ewidencja karm, akcesoriów i leków wraz ze stanami magazynowymi, przyjęciem dostaw i korektą stanów;
+  \item \textbf{Zamówienia} – składanie, edycja, zmiana statusu i anulowanie zamówień klientów;
+  \item \textbf{Klienci} – kartoteka klientów sklepu;
+  \item \textbf{Dostawcy} – kartoteka hurtowni i producentów.
+\end{itemize}
+
+\section{Założenia technologiczne}
+
+Zgodnie z wymaganiami przedmiotu przyjęto następujące założenia:
+\begin{itemize}
+  \item język programowania C\# (wersja 14) i platforma .NET 10 (wersja z długoterminowym wsparciem);
+  \item graficzny interfejs użytkownika zbudowany w technologii Windows Forms\footnote{Microsoft, \textit{Dokumentacja programu Windows Forms dla platformy .NET}, \url{https://learn.microsoft.com/pl-pl/dotnet/desktop/winforms/} [dostęp: 13.12.2026].};
+  \item relacyjna baza danych SQLite\footnote{SQLite Consortium, \textit{About SQLite}, \url{https://www.sqlite.org/about.html} [dostęp: 13.12.2026].} obsługiwana przez bibliotekę Microsoft.Data.Sqlite\footnote{Microsoft, \textit{Microsoft.Data.Sqlite overview}, \url{https://learn.microsoft.com/dotnet/standard/data/sqlite/} [dostęp: 13.12.2026].}, bez dodatkowego mapera obiektowo-relacyjnego – dostęp do danych zrealizowano samodzielnie, co pozwoliło pokazać zastosowanie dziedziczenia i polimorfizmu w warstwie danych;
+  \item kontrola wersji w systemie Git, z repozytorium publikowanym w serwisie GitHub;
+  \item co najmniej dziesięć klas – w projekcie powstało ponad czterdzieści typów (klas, interfejsów, rekordów i typów wyliczeniowych) w 43 plikach źródłowych;
+  \item projekt realizowany indywidualnie.
+\end{itemize}
+
+\section{Założenia projektowe}
+
+Przyjęto architekturę warstwową, w której każda warstwa ma jasno określoną odpowiedzialność: model domenowy, dostęp do danych, logika biznesowa i interfejs użytkownika\footnote{Por. R.C. Martin, \textit{Czysty kod. Podręcznik dobrego programisty}, Helion, Gliwice 2014.}. Reguły biznesowe (np. niemożność sprzedaży towaru, którego nie ma na stanie, dozwolone przejścia statusów zamówienia) są umieszczone w klasach modelu i serwisach, a nie w formularzach. Dzięki temu interfejs jest jedynie warstwą prezentacji, a te same reguły obowiązują niezależnie od miejsca, z którego wywołano operację.
+
+Baza danych tworzona jest automatycznie przy pierwszym uruchomieniu i wypełniana danymi przykładowymi, dzięki czemu aplikację można zaprezentować bez dodatkowej konfiguracji.
+
+% ======================= 2. PROBLEM =======================
+\chapter{Opis problemu}
+
+Sklep zoologiczny łączy cechy handlu detalicznego artykułami spożywczymi, przemysłowymi i farmaceutycznymi. Każda z tych grup towarowych wymaga innych informacji: karma – gatunku zwierzęcia, gramatury i terminu ważności; akcesoria – materiału i rozmiaru; leki – substancji czynnej, informacji o recepcie i terminu ważności. Różne są również stawki podatku VAT. Uniwersalny arkusz kalkulacyjny z jedną tabelą produktów albo zawiera wiele pustych kolumn, albo wymusza prowadzenie kilku niespójnych zestawień.
+
+Drugim problemem jest kontrola stanów magazynowych. Bez systemu, w którym każde przyjęcie dostawy i każda sprzedaż automatycznie zmieniają stan, pracownik nie wie, kiedy należy złożyć zamówienie u dostawcy, a klient może zamówić produkt, którego faktycznie nie ma. Szczególnie dotkliwe są braki karm stale kupowanych przez tych samych klientów oraz przeterminowanie towaru z krótkim terminem ważności.
+
+Trzecim obszarem jest obsługa zamówień klientów. Zamówienie przechodzi przez kolejne etapy: przyjęcie, kompletowanie, wysyłkę i realizację, a czasem jest anulowane. Przy anulowaniu towar musi wrócić na stan. Ręczne pilnowanie tych zależności jest podatne na błędy.
+
+Aplikacja \textit{ZooAdmin} rozwiązuje opisane problemy poprzez:
+\begin{itemize}
+  \item jednolitą ewidencję produktów z polami specyficznymi dla kategorii i automatycznie wyliczaną ceną brutto;
+  \item automatyczną aktualizację stanów przy dostawie, sprzedaży, anulowaniu i korekcie, wraz z historią ruchów magazynowych;
+  \item ostrzeżenia o niskim stanie, braku towaru, kończącym się terminie ważności oraz lekach na receptę;
+  \item kontrolę dostępności towaru już na etapie składania zamówienia i transakcyjny zapis zmian w bazie;
+  \item reguły przejść statusów zamówienia zapobiegające np. ponownemu wysłaniu zamówienia zrealizowanego.
+\end{itemize}
+
+% ======================= 3. HARMONOGRAM =======================
+\chapter{Harmonogram realizacji prac}
+
+Prace nad projektem podzielono na dziewięć etapów. Harmonogram przedstawiono w tabeli~\ref{tab:harmonogram}, a jego graficzną postać (wykres Gantta) na rysunku~\ref{rys:gantt}.
+
+\begin{table}[H]
+\caption{Harmonogram realizacji prac}
+\label{tab:harmonogram}
+\centering
+\small
+\begin{tabularx}{\textwidth}{|c|X|c|c|}
+\hline
+\textbf{Lp.} & \textbf{Etap prac} & \textbf{Termin} & \textbf{Rezultat} \\ \hline
+1 & Wybór tematu na forum przedmiotu, analiza dziedziny i wymagań & 13.10–19.10.2026 & temat, lista wymagań \\ \hline
+2 & Projekt modelu klas i schematu bazy danych & 20.10–02.11.2026 & diagramy klas i ERD \\ \hline
+3 & Utworzenie repozytorium, implementacja modelu domenowego & 03.11–16.11.2026 & warstwa \texttt{Models} \\ \hline
+4 & Warstwa dostępu do danych (SQLite, repozytoria) & 17.11–30.11.2026 & warstwa \texttt{Data} \\ \hline
+5 & Logika biznesowa: magazyn i zamówienia & 01.12–06.12.2026 & warstwa \texttt{Services} \\ \hline
+6 & Interfejs użytkownika Windows Forms & 01.12–13.12.2026 & warstwa \texttt{UI} \\ \hline
+7 & Testy funkcjonalne i poprawki & 14.12–31.12.2026 & stabilna wersja 1.0 \\ \hline
+8 & Przygotowanie dokumentacji & 14.12.2026–10.01.2027 & dokumentacja PDF \\ \hline
+9 & Oddanie projektu i prezentacja & przedostatnie zajęcia & prezentacja \\ \hline
+\end{tabularx}
+\zrodlo{opracowanie własne.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.95cm,y=0.52cm,font=\scriptsize]
+  % oś czasu: tygodnie od 13.10.2026
+  \foreach \i/\l in {0/13.10,2/27.10,4/10.11,6/24.11,8/08.12,10/22.12,12/05.01,14/19.01}
+    {\draw[black!25] (\i,0.4) -- (\i,-9.4); \node[above] at (\i,0.4) {\l};}
+  \foreach \y/\n/\s/\e in {
+     1/{1. Analiza}/0/1,
+     2/{2. Projekt}/1/3,
+     3/{3. Model}/3/5,
+     4/{4. Dane}/5/7,
+     5/{5. Logika}/7/7.9,
+     6/{6. Interfejs}/7/9,
+     7/{7. Testy}/9/11.4,
+     8/{8. Dokumentacja}/9/12.6,
+     9/{9. Prezentacja}/13/13.6}
+  {
+    \node[anchor=east] at (-0.2,-\y+0.5) {\n};
+    \fill[teal!70] (\s,-\y+0.15) rectangle (\e,-\y+0.85);
+  }
+\end{tikzpicture}
+\caption{Wykres Gantta realizacji projektu}
+\label{rys:gantt}
+\zrodlo{opracowanie własne.}
+\end{figure}
+
+Etapy 5 i 6 realizowano częściowo równolegle: formularze interfejsu powstawały na bieżąco wraz z kolejnymi funkcjami logiki biznesowej, co pozwalało od razu weryfikować ich działanie. Każdy zakończony etap kończył się zatwierdzeniem zmian (ang. \textit{commit}) w repozytorium Git.
+
+% ======================= 4. WYMAGANIA FUNKCJONALNE =======================
+\chapter{Wymagania funkcjonalne}
+
+Wymagania funkcjonalne określają, jakie operacje system udostępnia użytkownikowi. Zestawiono je w tabeli~\ref{tab:wf}. Wszystkie wymagania zostały zrealizowane w wersji 1.0 aplikacji.
+
+\begin{longtable}{|p{1.1cm}|p{3.2cm}|p{9.6cm}|}
+\caption{Wymagania funkcjonalne systemu}\label{tab:wf}\\
+\hline
+\textbf{ID} & \textbf{Moduł} & \textbf{Opis wymagania} \\ \hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Moduł} & \textbf{Opis wymagania} \\ \hline
+\endhead
+WF-01 & Asortyment & Dodawanie, edycja, usuwanie i przeglądanie produktów trzech kategorii: karma, akcesoria, leki. \\ \hline
+WF-02 & Asortyment & Przechowywanie danych wspólnych (nazwa, kod SKU, cena netto, stan minimalny, dostawca, opis) oraz specyficznych dla kategorii (gatunek, gramatura, termin ważności, materiał, rozmiar, substancja czynna, recepta). \\ \hline
+WF-03 & Asortyment & Automatyczne wyliczanie ceny brutto na podstawie stawki VAT właściwej dla kategorii (karma i akcesoria 23\%, leki weterynaryjne 8\%). \\ \hline
+WF-04 & Asortyment & Wyszukiwanie produktów po nazwie, kodzie SKU lub dostawcy oraz filtrowanie po kategorii i niskim stanie. \\ \hline
+WF-05 & Magazyn & Przyjęcie dostawy towaru z podaniem ilości i numeru dokumentu – zwiększenie stanu i zapis ruchu magazynowego. \\ \hline
+WF-06 & Magazyn & Korekta stanu magazynowego do wartości z inwentaryzacji wraz z podaniem powodu. \\ \hline
+WF-07 & Magazyn & Prezentacja ostrzeżeń: brak towaru, niski stan, kończący się lub przekroczony termin ważności, lek na receptę; wyróżnienie kolorem wiersza. \\ \hline
+WF-08 & Zamówienia & Składanie zamówienia: wybór klienta, dodawanie pozycji z kontrolą dostępnej ilości, podgląd wartości zamówienia. \\ \hline
+WF-09 & Zamówienia & Automatyczne zdjęcie towaru ze stanu po zapisaniu zamówienia. \\ \hline
+WF-10 & Zamówienia & Edycja zamówienia w statusie „Nowe” z przeliczeniem stanów magazynowych. \\ \hline
+WF-11 & Zamówienia & Zmiana statusu zgodnie z regułami: Nowe → W realizacji → Wysłane → Zrealizowane; anulowanie możliwe ze statusów Nowe i W realizacji. \\ \hline
+WF-12 & Zamówienia & Anulowanie lub usunięcie nowego zamówienia zwraca towar na stan magazynowy. \\ \hline
+WF-13 & Klienci & Dodawanie, edycja, usuwanie i wyszukiwanie klientów; prezentacja liczby i wartości zamówień klienta. \\ \hline
+WF-14 & Dostawcy & Dodawanie, edycja, usuwanie i wyszukiwanie dostawców z weryfikacją numeru NIP. \\ \hline
+WF-15 & Pulpit & Prezentacja wskaźników: liczba produktów, liczba produktów z niskim stanem, zamówienia w toku, sprzedaż w bieżącym miesiącu, wartość magazynu, liczba klientów i dostawców. \\ \hline
+WF-16 & Pulpit & Lista produktów do zamówienia u dostawcy oraz historia ostatnich ruchów magazynowych. \\ \hline
+WF-17 & Wszystkie & Walidacja danych wejściowych z czytelnym komunikatem o błędach przed zapisem do bazy. \\ \hline
+WF-18 & Wszystkie & Ochrona spójności danych: brak możliwości usunięcia klienta posiadającego zamówienia lub produktu występującego w zamówieniach. \\ \hline
+\end{longtable}
+\vspace{-8pt}
+\zrodlo{opracowanie własne.}
+
+% ======================= 5. WYMAGANIA NIEFUNKCJONALNE =======================
+\chapter{Wymagania niefunkcjonalne}
+
+Wymagania niefunkcjonalne opisują cechy jakościowe systemu oraz ograniczenia technologiczne. Przedstawiono je w tabeli~\ref{tab:wnf}.
+
+\begin{longtable}{|p{1.4cm}|p{3.1cm}|p{9.4cm}|}
+\caption{Wymagania niefunkcjonalne systemu}\label{tab:wnf}\\
+\hline
+\textbf{ID} & \textbf{Kategoria} & \textbf{Opis wymagania} \\ \hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Kategoria} & \textbf{Opis wymagania} \\ \hline
+\endhead
+WNF-01 & Platforma & System Windows 10 lub 11, środowisko uruchomieniowe .NET 10 (Windows Desktop Runtime). \\ \hline
+WNF-02 & Technologia & Język C\#, interfejs Windows Forms, baza danych SQLite (plik \texttt{petshop.db}). \\ \hline
+WNF-03 & Instalacja & Brak konieczności instalowania serwera bazy danych – baza tworzona jest automatycznie przy pierwszym uruchomieniu. \\ \hline
+WNF-04 & Spójność danych & Operacje zmieniające kilka tabel (zamówienie, pozycje, stany, ruchy magazynowe) wykonywane są w jednej transakcji; włączona kontrola kluczy obcych. \\ \hline
+WNF-05 & Bezpieczeństwo & Wszystkie zapytania SQL parametryzowane – odporność na wstrzykiwanie kodu SQL. \\ \hline
+WNF-06 & Użyteczność & Interfejs w języku polskim, nawigacja z menu bocznego, obsługa klawiatury (Enter – edycja, Delete – usunięcie), edycja dwuklikiem. \\ \hline
+WNF-07 & Użyteczność & Komunikaty o błędach walidacji wyświetlane w oknie formularza bez utraty wprowadzonych danych. \\ \hline
+WNF-08 & Wydajność & Czas odświeżenia listy przy kilkuset rekordach poniżej jednej sekundy. \\ \hline
+WNF-09 & Utrzymanie & Architektura warstwowa, kod zgodny z zasadami programowania obiektowego, komentarze dokumentujące XML w języku polskim. \\ \hline
+WNF-10 & Wersjonowanie & Historia zmian prowadzona w repozytorium Git (GitHub). \\ \hline
+\end{longtable}
+\vspace{-8pt}
+\zrodlo{opracowanie własne.}
+
+% ======================= 6. WARSTWA WIZUALNA =======================
+\chapter{Opis warstwy wizualnej}
+
+\section{Układ okna głównego}
+
+Okno główne aplikacji (rys.~\ref{rys:pulpit}) składa się z czterech obszarów: ciemnego menu bocznego z nazwą aplikacji i przyciskami modułów, nagłówka z tytułem bieżącego widoku i datą, obszaru roboczego oraz paska stanu z lokalizacją pliku bazy danych. Aktywny moduł wyróżniony jest kolorem akcentu. Zastosowano stonowaną kolorystykę z akcentem morskiej zieleni oraz czcionkę Segoe UI, zgodną z wyglądem systemu Windows. Paleta barw i style kontrolek zdefiniowane są centralnie w klasie \texttt{Theme}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{img/01_pulpit.png}
+\caption{Okno główne – pulpit ze wskaźnikami sklepu}
+\label{rys:pulpit}
+\zrodlo{opracowanie własne.}
+\end{figure}
+
+Pulpit prezentuje sześć kafelków ze wskaźnikami oraz dwie tabele: produkty, których stan spadł do poziomu minimalnego (czyli wymagające zamówienia u dostawcy), oraz ostatnie ruchy magazynowe – dostawy, sprzedaż, zwroty i korekty.
+
+\section{Moduły z listami rekordów}
+
+Moduły Asortyment, Zamówienia, Klienci i Dostawcy mają jednolity układ, wynikający z dziedziczenia po wspólnej klasie bazowej panelu. W górnej części znajduje się pasek narzędzi z przyciskami \textit{Dodaj}, \textit{Edytuj}, \textit{Usuń}, \textit{Odśwież} oraz polem wyszukiwania, a pod nim tabela danych z możliwością sortowania po kliknięciu nagłówka kolumny. Moduły mogą dodawać do paska własne przyciski i filtry.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{img/02_asortyment.png}
+\caption{Moduł asortymentu i stanów magazynowych}
+\label{rys:asortyment}
+\zrodlo{opracowanie własne.}
+\end{figure}
+
+W module asortymentu (rys.~\ref{rys:asortyment}) dodatkowo dostępne są: filtr kategorii, przełącznik „Niski stan” oraz przyciski \textit{Przyjęcie dostawy} i \textit{Korekta stanu}. Kolumna „Szczegóły” zawiera opis generowany polimorficznie przez obiekt danego typu produktu, a kolumna „Uwagi” – listę ostrzeżeń. Wiersze produktów z ostrzeżeniami wyróżnione są kolorem pomarańczowym, a produkty niedostępne – czerwonym.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{img/03_zamowienia.png}
+\caption{Moduł zamówień klientów z podglądem pozycji}
+\label{rys:zamowienia}
+\zrodlo{opracowanie własne.}
+\end{figure}
+
+Moduł zamówień (rys.~\ref{rys:zamowienia}) składa się z listy zamówień i – w dolnej części – tabeli pozycji zaznaczonego zamówienia z podsumowaniem wartości. Zamówienia nowe wyróżnione są kolorem, a anulowane wyszarzone. Przycisk \textit{Zmień status} rozwija menu zawierające wyłącznie statusy dozwolone dla bieżącego stanu zamówienia. Analogiczny układ mają moduły klientów i dostawców (rys.~\ref{rys:klienci} i \ref{rys:dostawcy}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{img/04_klienci.png}
+\caption{Moduł klientów}
+\label{rys:klienci}
+\zrodlo{opracowanie własne.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{img/05_dostawcy.png}
+\caption{Moduł dostawców}
+\label{rys:dostawcy}
+\zrodlo{opracowanie własne.}
+\end{figure}
+
+\section{Formularze edycji}
+
+Dodawanie i edycja danych odbywa się w oknach dialogowych dziedziczących po wspólnej klasie bazowej. Każde okno ma nagłówek z tytułem i podpowiedzią, pola w układzie „etykieta – kontrolka”, obszar komunikatów walidacji oraz przyciski \textit{Zapisz} i \textit{Anuluj}. Pola wymagane oznaczono gwiazdką. Formularz produktu dostosowuje zestaw pól do kategorii: dla karmy wyświetla gramaturę i termin ważności (rys.~\ref{rys:karma}), a dla leku – substancję czynną, informację o recepcie i termin ważności (rys.~\ref{rys:lek}).
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\textwidth]{img/06_edycja_karmy.png}
+\caption{Formularz edycji karmy}
+\label{rys:karma}
+\zrodlo{opracowanie własne.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\textwidth]{img/07_edycja_leku.png}
+\caption{Formularz edycji leku}
+\label{rys:lek}
+\zrodlo{opracowanie własne.}
+\end{minipage}
+\end{figure}
+
+Formularz nowego zamówienia (rys.~\ref{rys:nowezam}) pozwala wybrać klienta, a następnie dodawać pozycje z listy produktów, w której przy każdym produkcie widoczna jest cena brutto i dostępna ilość. Próba dodania większej ilości niż dostępna kończy się komunikatem. Na bieżąco wyświetlana jest łączna wartość zamówienia.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{img/10_nowe_zamowienie.png}
+\caption{Formularz składania zamówienia}
+\label{rys:nowezam}
+\zrodlo{opracowanie własne.}
+\end{figure}
+
+Pozostałe okna – formularz dostawcy, klienta i przyjęcia dostawy – przedstawiono na rysunkach \ref{rys:dostawca}–\ref{rys:dostawa}.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\textwidth]{img/08_dostawca.png}
+\caption{Formularz dostawcy}
+\label{rys:dostawca}
+\zrodlo{opracowanie własne.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\textwidth]{img/11_klient.png}
+\caption{Formularz nowego klienta}
+\label{rys:klient}
+\zrodlo{opracowanie własne.}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{img/09_dostawa.png}
+\caption{Okno przyjęcia dostawy}
+\label{rys:dostawa}
+\zrodlo{opracowanie własne.}
+\end{figure}
+
+% ======================= 7. LOGIKA =======================
+\chapter{Opis działania i wewnętrznej logiki projektu}
+
+\section{Architektura aplikacji}
+
+Aplikacja ma architekturę czterowarstwową (rys.~\ref{rys:architektura}). Każda warstwa odpowiada jednej przestrzeni nazw i katalogowi w projekcie. Warstwy wyższe korzystają wyłącznie z warstw niższych.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{\begin{tikzpicture}[font=\small,
+  layer/.style={draw, fill=#1, text width=12.6cm, minimum height=1.25cm, align=center, rounded corners=2pt},
+  node distance=0.35cm]
+  \node[layer=teal!15] (ui) {\textbf{UI} (\texttt{PetShopAdmin.UI}) – \texttt{MainForm}, panele \texttt{CrudPanelBase}, formularze \texttt{EditFormBase}};
+  \node[layer=teal!25, below=of ui] (sv) {\textbf{Services} – \texttt{InventoryService}, \texttt{OrderService}, \texttt{DashboardService}, \texttt{AppServices}};
+  \node[layer=teal!35, below=of sv] (dt) {\textbf{Data} – \texttt{DatabaseContext}, \texttt{IRepository<T>}, \texttt{RepositoryBase<T>}, repozytoria, \texttt{ProductFactory}};
+  \node[layer=teal!45, below=of dt] (md) {\textbf{Models} – \texttt{EntityBase}, \texttt{Product}, \texttt{Food}, \texttt{Accessory}, \texttt{Medicine}, \texttt{Order}, …};
+  \node[draw, cylinder, shape border rotate=90, aspect=0.25, fill=black!8, minimum width=2.2cm, minimum height=1.5cm, right=0.6cm of dt, align=center] (db) {SQLite\\\scriptsize petshop.db};
+  \draw[-{Stealth}, thick] (ui) -- (sv);
+  \draw[-{Stealth}, thick] (sv) -- (dt);
+  \draw[-{Stealth}, thick] (dt) -- (md);
+  \draw[{Stealth}-{Stealth}, thick] (dt) -- (db);
+\end{tikzpicture}}
+\caption{Architektura warstwowa aplikacji}
+\label{rys:architektura}
+\zrodlo{opracowanie własne.}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Models} – klasy domenowe z regułami walidacji i operacjami biznesowymi na pojedynczych obiektach (np. zmiana stanu produktu, zmiana statusu zamówienia).
+  \item \textbf{Data} – połączenie z bazą, utworzenie schematu, operacje CRUD i mapowanie rekordów na obiekty.
+  \item \textbf{Services} – operacje obejmujące wiele obiektów i tabel, wykonywane w transakcjach (zamówienia, dostawy, korekty, statystyki).
+  \item \textbf{UI} – okna i panele Windows Forms; nie zawierają zapytań SQL ani reguł biznesowych.
+\end{itemize}
+
+\section{Model danych}
+
+Dane przechowywane są w sześciu tabelach bazy SQLite (rys.~\ref{rys:erd}). Wszystkie rodzaje produktów zapisywane są w jednej tabeli \texttt{Products} – zastosowano odwzorowanie dziedziczenia typu „jedna tabela na hierarchię”\footnote{M. Fowler, \textit{Patterns of Enterprise Application Architecture}, op. cit.}. Kolumna \texttt{Category} określa klasę obiektu, a kolumny specyficzne dla innych kategorii przyjmują wartość \texttt{NULL}. Zamówienie zapamiętuje w pozycjach nazwę i cenę produktu z chwili sprzedaży, dzięki czemu późniejsza zmiana cennika nie zmienia wartości historycznych zamówień. Ograniczenia \texttt{CHECK} zapobiegają zapisaniu ujemnego stanu magazynowego lub ceny, a klucze obce – usunięciu klienta posiadającego zamówienia.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+  \node[tbl=3.6cm, anchor=north] (sup) at (0,0) {\textbf{Suppliers}\nodepart{two}PK Id\\ CompanyName\\ Nip (UNIQUE)\\ ContactPerson\\ Email, Phone\\ Address};
+  \node[tbl=3.9cm, anchor=north] (prd) at (5.2,0) {\textbf{Products}\nodepart{two}PK Id\\ Category\\ Name, Sku (UNIQUE)\\ Price, StockQuantity\\ MinStockLevel\\ FK SupplierId\\ Description, AnimalType\\ WeightKg, ExpiryDate\\ Material, Size\\ ActiveSubstance\\ RequiresPrescription};
+  \node[tbl=3.6cm, anchor=north] (mov) at (10.4,0) {\textbf{StockMovements}\nodepart{two}PK Id\\ FK ProductId\\ Type, Quantity\\ Date, Reference};
+  \node[tbl=3.6cm, anchor=north] (cus) at (0,-6.4) {\textbf{Customers}\nodepart{two}PK Id\\ FirstName, LastName\\ Email, Phone\\ Address, CreatedAt};
+  \node[tbl=3.9cm, anchor=north] (ord) at (5.2,-6.4) {\textbf{Orders}\nodepart{two}PK Id\\ FK CustomerId\\ OrderDate, Status\\ Notes};
+  \node[tbl=3.6cm, anchor=north] (itm) at (10.4,-6.4) {\textbf{OrderItems}\nodepart{two}PK Id\\ FK OrderId\\ FK ProductId\\ ProductName\\ Quantity, UnitPrice};
+  \draw[assoc] ($(sup.north east)+(0,-1.2)$) -- node[above,font=\scriptsize,fill=white,inner sep=1pt]{1 : N} ($(sup.north east)+(0,-1.2)$ -| prd.west);
+  \draw[assoc] ($(mov.north west)+(0,-1.2)$ -| prd.east) -- node[above,font=\scriptsize,fill=white,inner sep=1pt]{1 : N} ($(mov.north west)+(0,-1.2)$);
+  \draw[assoc] ($(cus.north east)+(0,-1.2)$) -- node[above,font=\scriptsize,fill=white,inner sep=1pt]{1 : N} ($(cus.north east)+(0,-1.2)$ -| ord.west);
+  \draw[assoc] ($(ord.north east)+(0,-1.2)$) -- node[above,font=\scriptsize,fill=white,inner sep=1pt]{1 : N} ($(ord.north east)+(0,-1.2)$ -| itm.west);
+  \draw[assoc] (prd.south) -- ++(0,-0.35) -| node[pos=0.75,right,font=\scriptsize]{1 : N} (itm.north);
+\end{tikzpicture}
+\caption{Schemat relacyjnej bazy danych}
+\label{rys:erd}
+\zrodlo{opracowanie własne.}
+\end{figure}
+
+\section{Hierarchia klas modelu domenowego}
+
+Na rysunku~\ref{rys:model} przedstawiono hierarchię klas modelu. Wszystkie encje dziedziczą po abstrakcyjnej klasie \texttt{EntityBase}, która dostarcza identyfikator, właściwość \texttt{IsNew}, abstrakcyjną metodę walidacji \texttt{Validate()} oraz abstrakcyjną właściwość \texttt{DisplayName}. Abstrakcyjna klasa \texttt{Product} gromadzi cechy wspólne wszystkich produktów, a klasy \texttt{Food}, \texttt{Accessory} i \texttt{Medicine} uzupełniają je o pola i zachowania specyficzne.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{\begin{tikzpicture}
+  % wiersz 1
+  \node[cls=4.6cm, anchor=north] (ent) at (9.6,0) {\textit{\textbf{EntityBase}} {\scriptsize «abstract»}\nodepart{two}+ Id : int\\ + IsNew : bool\\ + \textit{DisplayName} : string\\ + \textit{Validate()} : IReadOnlyList\\ + EnsureValid() : void};
+  % wiersz 2
+  \node[cls=5.2cm, anchor=north west] (prd) at (0,-4.0) {\textit{\textbf{Product}} {\scriptsize «abstract»}\nodepart{two}- \_stockQuantity : int\\ + Name, Sku, Price\\ + StockQuantity \{get; private set;\}\\ + \textit{Category}, \textit{VatRate}\\ + GrossPrice, IsLowStock\\ + \textit{GetDetails()} : string\\ + GetWarnings() {\scriptsize «virtual»}\\ + IncreaseStock(int)\\ + DecreaseStock(int)};
+  \node[cls=3.0cm, anchor=north west] (mov) at (6.0,-4.0) {\textbf{StockMovement}\nodepart{two}+ ProductId\\ + Type\\ + Quantity\\ + Reference};
+  \node[cls=3.0cm, anchor=north west] (sup) at (9.6,-4.0) {\textbf{Supplier}\nodepart{two}+ CompanyName\\ + Nip\\ + Email, Phone\\ + IsValidNip()};
+  \node[cls=3.0cm, anchor=north west] (cus) at (13.2,-4.0) {\textbf{Customer}\nodepart{two}+ FirstName\\ + LastName\\ + FullName\\ + Email, Phone};
+  \node[cls=3.6cm, anchor=north west] (ord) at (16.8,-4.0) {\textbf{Order}\nodepart{two}- \_items : List\\ + Items : IReadOnlyList\\ + Status \{private set;\}\\ + Total : decimal\\ + AddItem(), RemoveItem()\\ + ChangeStatus()};
+  % wiersz 3
+  \node[cls=3.0cm, anchor=north west] (food) at (-1.4,-10.2) {\textbf{Food}\nodepart{two}+ AnimalType\\ + WeightKg\\ + ExpiryDate\\ VatRate = 23\%};
+  \node[cls=3.0cm, anchor=north west] (acc) at (2.2,-10.2) {\textbf{Accessory}\nodepart{two}+ AnimalType\\ + Material\\ + Size\\ VatRate = 23\%};
+  \node[cls=3.4cm, anchor=north west] (med) at (5.8,-10.2) {\textbf{Medicine}\nodepart{two}+ ActiveSubstance\\ + RequiresPrescription\\ + ExpiryDate\\ VatRate = 8\%};
+  \node[cls=3.6cm, anchor=north west] (itm) at (16.8,-10.2) {\textbf{OrderItem}\nodepart{two}+ ProductId\\ + Quantity\\ + UnitPrice\\ + LineTotal};
+  % dziedziczenie po EntityBase (wspólna szyna)
+  \coordinate (bus) at (0,-3.2);
+  \foreach \c in {prd,mov,sup,cus,ord} \draw[thick] (\c.north) -- (\c.north |- bus);
+  \draw[thick] (prd.north |- bus) -- (ord.north |- bus);
+  \draw[inh] (ent.south |- bus) -- (ent.south);
+  % dziedziczenie po Product
+  \coordinate (bus2) at (0,-9.5);
+  \foreach \c in {food,acc,med} \draw[thick] (\c.north) -- (\c.north |- bus2);
+  \draw[thick] (food.north |- bus2) -- (med.north |- bus2);
+  \draw[inh] (prd.south |- bus2) -- (prd.south);
+  % kompozycja Order – OrderItem
+  \draw[-{Diamond[fill=black,length=9pt,width=6pt]}, thick] (itm.north) -- node[right,font=\scriptsize]{1..*} (ord.south);
+\end{tikzpicture}}
+\caption{Diagram klas modelu domenowego (uproszczony)}
+\label{rys:model}
+\zrodlo{opracowanie własne.}
+\end{figure}
+
+\section{Zastosowanie paradygmatu obiektowego}
+
+\subsection{Abstrakcja}
+
+Abstrakcja polega na wyodrębnieniu cech istotnych i ukryciu szczegółów implementacji. W projekcie zastosowano ją na kilku poziomach. Klasy abstrakcyjne \texttt{EntityBase} i \texttt{Product} definiują kontrakt, który muszą spełnić klasy pochodne – nie można utworzyć obiektu „produktu w ogóle”, a jedynie karmy, akcesorium lub leku. Interfejs \texttt{IRepository<T>} opisuje operacje CRUD niezależnie od konkretnej encji, a interfejs \texttt{IRefreshable} pozwala oknu głównemu odświeżać dowolny widok bez znajomości jego typu. Abstrakcyjne są również klasy bazowe interfejsu: \texttt{CrudPanelBase} oraz \texttt{EditFormBase}. Fragment klasy \texttt{Product} przedstawia listing~\ref{lst:product}.
+
+\begin{lstlisting}[caption={Abstrakcyjna klasa Product – hermetyzacja stanu magazynowego},label={lst:product}]
+public abstract class Product : EntityBase
+{
+    private int _stockQuantity;
+
+    (*\cmt{// Stan można odczytać, ale nie można go dowolnie ustawić z zewnątrz}*)
+    public int StockQuantity
+    {
+        get => _stockQuantity;
+        private set => _stockQuantity = value;
+    }
+
+    public abstract ProductCategory Category { get; }
+    public abstract decimal VatRate { get; }
+    public decimal GrossPrice => Math.Round(Price * (1 + VatRate), 2);
+    public bool IsLowStock => StockQuantity <= MinStockLevel;
+
+    public abstract string GetDetails();
+
+    public void DecreaseStock(int quantity)
+    {
+        if (quantity <= 0)
+            throw new ValidationException((*\str{\dq{}Ilość wydania musi być większa od zera.\dq{}}*));
+        if (quantity > StockQuantity)
+            throw new ValidationException((*\str{\$\dq{}Niewystarczający stan produktu \textbackslash\dq{}\{Name\}\textbackslash\dq{}.\dq{}}*));
+        StockQuantity -= quantity;
+    }
+}
+\end{lstlisting}
+\zrodlo{opracowanie własne.}
+
+\subsection{Dziedziczenie}
+
+Dziedziczenie wykorzystano zarówno w modelu, jak i w warstwie danych i interfejsu (tabela~\ref{tab:dziedziczenie}). Dzięki niemu kod wspólny – np. obsługa paska narzędzi, wyszukiwania i potwierdzenia usunięcia rekordu – został napisany raz w klasie bazowej, a klasy pochodne zawierają tylko to, co jest dla nich specyficzne.
+
+\begin{table}[H]
+\caption{Hierarchie dziedziczenia w projekcie}
+\label{tab:dziedziczenie}
+\centering\small
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{Klasa bazowa} & \textbf{Klasy pochodne} \\ \hline
+\texttt{EntityBase} & \texttt{Product}, \texttt{Supplier}, \texttt{Customer}, \texttt{Order}, \texttt{StockMovement} \\ \hline
+\texttt{Product} & \texttt{Food}, \texttt{Accessory}, \texttt{Medicine} \\ \hline
+\texttt{RepositoryBase<T>} & \texttt{ProductRepository}, \texttt{SupplierRepository}, \texttt{CustomerRepository}, \texttt{OrderRepository}, \texttt{StockMovementRepository} \\ \hline
+\texttt{CrudPanelBase} (\texttt{UserControl}) & \texttt{ProductsPanel}, \texttt{OrdersPanel}, \texttt{CustomersPanel}, \texttt{SuppliersPanel} \\ \hline
+\texttt{EditFormBase} (\texttt{Form}) & \texttt{ProductEditForm}, \texttt{OrderEditForm}, \texttt{CustomerEditForm}, \texttt{SupplierEditForm}, \texttt{StockOperationForm} \\ \hline
+\texttt{Exception} & \texttt{ValidationException} \\ \hline
+\end{tabularx}
+\zrodlo{opracowanie własne.}
+\end{table}
+
+\subsection{Polimorfizm}
+
+Polimorfizm pozwala traktować obiekty różnych klas w jednolity sposób, przy czym wywołana zostaje implementacja właściwa dla rzeczywistego typu obiektu. Lista produktów w module asortymentu jest kolekcją typu \texttt{Product}, a jednak dla każdego wiersza kolumna „Szczegóły”, stawka VAT i lista ostrzeżeń pochodzą z metod przesłoniętych w klasie konkretnego produktu (listing~\ref{lst:food}). Klasa \texttt{Food} rozszerza listę ostrzeżeń klasy bazowej o informację o terminie ważności, wywołując najpierw implementację bazową. Ten sam mechanizm wykorzystuje repozytorium produktów: metody \texttt{GetSpecificAttributes()} i \texttt{LoadSpecificAttributes()} sprawiają, że repozytorium zapisuje i odczytuje kolumny specyficzne bez sprawdzania typu produktu.
+
+\begin{lstlisting}[caption={Przesłanianie metod w klasie Food},label={lst:food}]
+public class Food : Product
+{
+    public override ProductCategory Category => ProductCategory.Karma;
+    public override decimal VatRate => 0.23m;
+
+    public override string GetDetails()
+        => $"Karma dla: {AnimalType}, {WeightKg:0.###} kg";
+
+    public override IEnumerable<string> GetWarnings()
+    {
+        foreach (var w in base.GetWarnings()) yield return w;
+        if (ExpiryDate.HasValue && ExpiryDate.Value.Date < DateTime.Today)
+            yield return "Przeterminowana";
+        else if (ExpiryDate?.Date <= DateTime.Today.AddDays(30))
+            yield return (*\str{\dq{}Kończy się termin ważności\dq{}}*);
+    }
+}
+\end{lstlisting}
+\zrodlo{opracowanie własne.}
+
+{\sloppy W warstwie danych zastosowano wzorzec metody szablonowej\footnote{E. Gamma i in., \textit{Wzorce projektowe}, op. cit.}. Klasa \texttt{RepositoryBase<T>} implementuje kompletny algorytm operacji CRUD, a klasy pochodne dostarczają jedynie nazwę tabeli, zapytanie oraz sposób mapowania rekordu na obiekt (listing~\ref{lst:repo}). Obiekty właściwych klas produktów tworzy metoda wytwórcza \texttt{ProductFactory.Create()} na podstawie wartości kolumny \texttt{Category}.\par}
+
+\begin{lstlisting}[caption={Metoda szablonowa w klasie RepositoryBase<T>},label={lst:repo}]
+public abstract class RepositoryBase<T> : IRepository<T> where T : EntityBase
+{
+    protected abstract string TableName { get; }
+    protected virtual string SelectSql => $"SELECT * FROM {TableName}";
+    protected abstract T Map(SqliteDataReader reader);
+    protected abstract IDictionary<string, object?> ToColumns(T entity);
+
+    public virtual IReadOnlyList<T> GetAll()
+    {
+        using var connection = Context.OpenConnection();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = $"{SelectSql} ORDER BY {OrderBy}";
+        return ReadList(cmd);   (*\cmt{// wywołuje Map() klasy pochodnej}*)
+    }
+
+    public virtual int Add(T entity)
+    {
+        entity.EnsureValid();   // polimorficzna walidacja encji
+        using var connection = Context.OpenConnection();
+        entity.Id = Insert(connection, null, entity);
+        return entity.Id;
+    }
+}
+\end{lstlisting}
+\zrodlo{opracowanie własne.}
+
+\subsection{Hermetyzacja}
+
+Hermetyzacja chroni stan obiektu przed niekontrolowaną modyfikacją. Stan magazynowy produktu ma prywatny setter, więc może zmienić się wyłącznie przez metody \texttt{IncreaseStock()} i \texttt{DecreaseStock()}, które sprawdzają poprawność operacji (listing~\ref{lst:product}). Właściwości \texttt{Price}, \texttt{Sku} i \texttt{Nip} normalizują lub weryfikują przypisywane wartości (zaokrąglenie ceny, wielkie litery w kodzie SKU, usunięcie separatorów z NIP). Klasa \texttt{Order} przechowuje pozycje w prywatnej liście, a na zewnątrz udostępnia je tylko do odczytu; status zamówienia może zmienić wyłącznie metoda \texttt{ChangeStatus()}, która egzekwuje reguły przejść (listing~\ref{lst:order}).
+
+\begin{lstlisting}[caption={Hermetyzacja pozycji i statusu zamówienia},label={lst:order}]
+public class Order : EntityBase
+{
+    private readonly List<OrderItem> _items = new();
+    public IReadOnlyList<OrderItem> Items => _items.AsReadOnly();
+    public OrderStatus Status { get; private set; } = OrderStatus.Nowe;
+
+    private static readonly Dictionary<OrderStatus, OrderStatus[]> Transitions = new()
+    {
+        [OrderStatus.Nowe]         = new[] { OrderStatus.WRealizacji, OrderStatus.Anulowane },
+        [OrderStatus.WRealizacji]  = new[] { OrderStatus.Wyslane, OrderStatus.Anulowane },
+        [OrderStatus.Wyslane]      = new[] { OrderStatus.Zrealizowane },
+        [OrderStatus.Zrealizowane] = Array.Empty<OrderStatus>(),
+        [OrderStatus.Anulowane]    = Array.Empty<OrderStatus>()
+    };
+
+    public void ChangeStatus(OrderStatus next)
+    {
+        if (!Transitions[Status].Contains(next))
+            throw new ValidationException(
+                (*\str{\$\dq{}Nie można zmienić statusu z \textbackslash\dq{}\{Status.ToText()\}\textbackslash\dq{} na \textbackslash\dq{}\{next.ToText()\}\textbackslash\dq{}.\dq{}}*));
+        Status = next;
+    }
+}
+\end{lstlisting}
+\zrodlo{opracowanie własne.}
+
+\section{Realizacja zamówienia}
+
+Najbardziej złożoną operacją jest złożenie zamówienia, realizowane przez klasę \texttt{OrderService} (listing~\ref{lst:service}). Przebieg operacji jest następujący:
+\begin{enumerate}
+  \item zamówienie jest walidowane (wybrany klient, co najmniej jedna pozycja);
+  \item z bazy pobierane są aktualne dane produktów z zamówienia, a na obiektach produktów wywoływana jest metoda \texttt{DecreaseStock()} – brak towaru przerywa operację wyjątkiem, zanim cokolwiek zostanie zapisane;
+  \item w jednej transakcji zapisywane są: nagłówek zamówienia, jego pozycje, nowe stany magazynowe oraz ruchy magazynowe typu „Sprzedaż”;
+  \item jeżeli którykolwiek krok się nie powiedzie, transakcja jest wycofywana i baza pozostaje w stanie sprzed operacji.
+\end{enumerate}
+
+\begin{lstlisting}[caption={Transakcyjne składanie zamówienia w klasie OrderService},label={lst:service}]
+public int CreateOrder(Order order)
+{
+    order.EnsureValid();
+    var stock = LoadProducts(order.Items.Select(i => i.ProductId));
+    foreach (var item in order.Items)
+        stock[item.ProductId].DecreaseStock(item.Quantity);
+
+    _context.ExecuteInTransaction((conn, tx) =>
+    {
+        _orders.InsertWithItems(conn, tx, order);
+        SaveStock(conn, tx, stock.Values);
+        foreach (var item in order.Items)
+            AddMovement(conn, tx, item.ProductId, StockMovementType.Sprzedaz,
+                        -item.Quantity, order.DisplayName, order.OrderDate);
+    });
+    return order.Id;
+}
+\end{lstlisting}
+\zrodlo{opracowanie własne.}
+
+Analogicznie działają pozostałe operacje magazynowe. Zmiana statusu na „Anulowane” zwraca towar na stan i rejestruje ruch typu „Zwrot”. Edycja zamówienia najpierw zwraca na stan pozycje pierwotne, a następnie zdejmuje pozycje nowe, dzięki czemu poprawnie obsługiwana jest np. zmiana ilości tego samego produktu. Cykl życia zamówienia przedstawia rysunek~\ref{rys:statusy}.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{\begin{tikzpicture}[font=\small, st/.style={draw, rounded corners=8pt, fill=teal!12, minimum width=2.4cm, minimum height=0.9cm}, node distance=1.2cm]
+  \node[st] (n) {Nowe};
+  \node[st, right=of n] (r) {W realizacji};
+  \node[st, right=of r] (w) {Wysłane};
+  \node[st, right=of w] (z) {Zrealizowane};
+  \node[st, fill=red!12, below=1.3cm of r] (a) {Anulowane};
+  \draw[-{Stealth}, thick] (n) -- (r);
+  \draw[-{Stealth}, thick] (r) -- (w);
+  \draw[-{Stealth}, thick] (w) -- (z);
+  \draw[-{Stealth}, thick] (n) |- node[pos=0.25,left,font=\scriptsize,align=right]{zwrot towaru\\na stan} (a);
+  \draw[-{Stealth}, thick] (r) -- node[right,font=\scriptsize]{zwrot towaru na stan} (a);
+  \draw[-{Stealth}, thick] ($(n.north west)+(-0.6,0.5)$) node[left,font=\scriptsize]{zapis} -- (n.north west);
+\end{tikzpicture}}
+\caption{Diagram stanów zamówienia}
+\label{rys:statusy}
+\zrodlo{opracowanie własne.}
+\end{figure}
+
+\section{Walidacja i obsługa błędów}
+
+Każda encja implementuje metodę \texttt{Validate()}, zwracającą listę komunikatów o błędach. Przed zapisem do bazy repozytorium wywołuje \texttt{EnsureValid()}, który w przypadku błędów zgłasza wyjątek \texttt{ValidationException}. Wyjątek ten jest przechwytywany przez klasę \texttt{EditFormBase} i prezentowany w oknie formularza w postaci listy, bez zamykania okna i utraty wprowadzonych danych. Reguły walidacji obejmują m.in.:
+\begin{itemize}
+  \item wymagane pola i maksymalne długości tekstów;
+  \item format kodu SKU (litery, cyfry i myślnik, 3–20 znaków) oraz jego unikalność w bazie;
+  \item poprawność numeru NIP z weryfikacją sumy kontrolnej (wagi 6, 5, 7, 2, 3, 4, 5, 6, 7, reszta z dzielenia przez 11);
+  \item format adresu e-mail i numeru telefonu oraz wymóg podania co najmniej jednej formy kontaktu z klientem;
+  \item dodatnią gramaturę karmy, wymaganą substancję czynną i termin ważności leku.
+\end{itemize}
+Błędy naruszenia ograniczeń bazy danych (np. duplikat kodu SKU, próba usunięcia klienta z zamówieniami) są tłumaczone przez repozytorium na czytelne komunikaty w języku polskim.
+
+\section{Uruchomienie i struktura repozytorium}
+
+Projekt można uruchomić poleceniem \texttt{dotnet run --project src/PetShopAdmin} lub otwierając plik rozwiązania \texttt{PetShopAdmin.slnx} w środowisku Visual Studio 2022 lub nowszym. Przy pierwszym uruchomieniu w katalogu programu tworzony jest plik \texttt{petshop.db} z przykładowymi danymi: czterema dostawcami, piętnastoma produktami, sześcioma klientami i sześcioma zamówieniami w różnych statusach. Usunięcie pliku powoduje ponowne utworzenie bazy przy kolejnym uruchomieniu. Strukturę katalogów repozytorium przedstawia tabela~\ref{tab:struktura}.
+
+\begin{table}[H]
+\caption{Struktura repozytorium projektu}
+\label{tab:struktura}
+\centering\small
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{Katalog} & \textbf{Zawartość} \\ \hline
+\texttt{src/PetShopAdmin/Models} & klasy domenowe, typy wyliczeniowe, walidacja \\ \hline
+\texttt{src/PetShopAdmin/Data} & kontekst bazy danych, repozytoria, fabryka produktów, dane przykładowe \\ \hline
+\texttt{src/PetShopAdmin/Services} & serwisy logiki biznesowej \\ \hline
+\texttt{src/PetShopAdmin/UI} & okno główne, motyw, panele i formularze \\ \hline
+\texttt{docs} & dokumentacja w formacie \LaTeX{} i PDF, zrzuty ekranu \\ \hline
+\end{tabularx}
+\zrodlo{opracowanie własne.}
+\end{table}
+
+% ======================= PODSUMOWANIE =======================
+\chapter*{Podsumowanie}
+\addcontentsline{toc}{chapter}{Podsumowanie}
+
+W ramach projektu powstała kompletna aplikacja desktopowa \textit{ZooAdmin}, wspierająca administrację sklepu zoologicznego. Zrealizowano wszystkie założone wymagania funkcjonalne: ewidencję asortymentu trzech kategorii z polami specyficznymi, kontrolę stanów magazynowych z historią ruchów, przyjęcia dostaw i korekty, kartoteki klientów i dostawców oraz pełny cykl realizacji zamówienia z kontrolą dostępności towaru i automatycznym zwrotem towaru na stan przy anulowaniu.
+
+Spełniono również wymagania formalne przedmiotu: aplikacja została napisana w języku C\# z interfejsem Windows Forms, zawiera ponad czterdzieści typów, korzysta z bazy SQLite z pełnym zakresem operacji CRUD, a historia zmian jest prowadzona w repozytorium Git. Wszystkie cztery filary programowania obiektowego zostały zastosowane w sposób uzasadniony dziedziną problemu, a nie jedynie formalnie: hierarchia produktów odzwierciedla rzeczywiste różnice między grupami towarowymi, a hermetyzacja stanu magazynowego i statusu zamówienia chroni najważniejsze reguły biznesowe sklepu.
+
+Najtrudniejszym elementem okazało się zapewnienie spójności danych przy operacjach obejmujących kilka tabel. Rozwiązano to przez wydzielenie warstwy serwisów, które przygotowują zmiany na obiektach domenowych, a zapisują je w jednej transakcji bazy danych.
+
+Aplikację można rozwijać w kilku kierunkach: dodać logowanie użytkowników z rolami (właściciel, sprzedawca), generowanie dokumentów PDF (faktury, dokumenty przyjęcia), eksport raportów do arkusza kalkulacyjnego, automatyczne generowanie zamówień do dostawców na podstawie stanów minimalnych oraz obsługę kodów kreskowych przy przyjęciu dostawy i sprzedaży.
+
+% ======================= STRESZCZENIE =======================
+\chapter*{Streszczenie}
+\addcontentsline{toc}{chapter}{Streszczenie}
+
+Dokumentacja przedstawia projekt i implementację aplikacji \textit{ZooAdmin} – panelu administracyjnego sklepu zoologicznego, służącego do ewidencji asortymentu (karm, akcesoriów i leków weterynaryjnych), kontroli stanów magazynowych, zarządzania dostawcami i klientami oraz realizacji zamówień klientów. Aplikacja została wykonana w języku C\# na platformie .NET 10 z interfejsem Windows Forms i relacyjną bazą danych SQLite. Opisano założenia projektu, rozwiązywany problem, harmonogram prac, wymagania funkcjonalne i niefunkcjonalne, warstwę wizualną oraz architekturę i logikę działania programu. Szczególną uwagę poświęcono zastosowaniu abstrakcji, dziedziczenia, polimorfizmu i hermetyzacji, a także wzorców projektowych: metody szablonowej, metody wytwórczej i repozytorium. Operacje magazynowe i obsługa zamówień realizowane są transakcyjnie, co zapewnia spójność danych.
+
+\vspace{0.6cm}
+\noindent\textbf{Słowa kluczowe:} programowanie obiektowe, C\#, Windows Forms, SQLite, system magazynowy, sklep zoologiczny.
+
+\vspace{1cm}
+\noindent\textbf{Summary}
+
+\noindent The document presents the design and implementation of \textit{ZooAdmin}, an administration panel for a pet shop used to manage the product range (pet food, accessories and veterinary medicines), stock levels, suppliers, customers and customer orders. The application was developed in C\# on .NET 10 with a Windows Forms user interface and an SQLite relational database. The document describes the project assumptions, the problem addressed, the schedule, functional and non-functional requirements, the user interface, and the architecture and internal logic of the program, with particular emphasis on abstraction, inheritance, polymorphism and encapsulation.
+
+\vspace{0.4cm}
+\noindent\textbf{Keywords:} object-oriented programming, C\#, Windows Forms, SQLite, inventory system, pet shop.
+
+% ======================= BIBLIOGRAFIA =======================
+\chapter*{Bibliografia}
+\addcontentsline{toc}{chapter}{Bibliografia}
+
+\noindent\textbf{Literatura}
+\begin{enumerate}
+  \item Albahari J., \textit{C\# 10 w pigułce}, Helion, Gliwice 2022.
+  \item Fowler M., \textit{Patterns of Enterprise Application Architecture}, Addison-Wesley, Boston 2002.
+  \item Gamma E., Helm R., Johnson R., Vlissides J., \textit{Wzorce projektowe. Elementy oprogramowania obiektowego wielokrotnego użytku}, Helion, Gliwice 2010.
+  \item Martin R.C., \textit{Czysty kod. Podręcznik dobrego programisty}, Helion, Gliwice 2014.
+\end{enumerate}
+
+\noindent\textbf{Źródła internetowe}
+\begin{enumerate}\setcounter{enumi}{4}
+  \item Microsoft, \textit{Dokumentacja programu Windows Forms dla platformy .NET}, \url{https://learn.microsoft.com/pl-pl/dotnet/desktop/winforms/} [dostęp: 13.12.2026].
+  \item Microsoft, \textit{Microsoft.Data.Sqlite overview}, \url{https://learn.microsoft.com/dotnet/standard/data/sqlite/} [dostęp: 13.12.2026].
+  \item SQLite Consortium, \textit{About SQLite}, \url{https://www.sqlite.org/about.html} [dostęp: 13.12.2026].
+\end{enumerate}
+
+% ======================= SPISY =======================
+\clearpage
+\addcontentsline{toc}{chapter}{Spis rysunków}
+\listoffigures
+\addcontentsline{toc}{chapter}{Spis tabel}
+\listoftables
+\addcontentsline{toc}{chapter}{Spis listingów}
+\lstlistoflistings
+
+\end{document}
