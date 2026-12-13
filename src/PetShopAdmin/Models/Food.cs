@@ -8,7 +8,7 @@ public class Food : Product
     public DateTime? ExpiryDate { get; set; }
 
     public override ProductCategory Category => ProductCategory.Karma;
-    public override decimal VatRate => 0.08m;
+    public override decimal VatRate => 0.23m;
 
     public override string GetDetails()
     {
