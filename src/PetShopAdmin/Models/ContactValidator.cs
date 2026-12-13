@@ -2,7 +2,6 @@ using System.Text.RegularExpressions;
 
 namespace PetShopAdmin.Models;
 
-/// <summary>Pomocnicze metody walidacji danych kontaktowych.</summary>
 public static class ContactValidator
 {
     private static readonly Regex EmailRegex = new(@"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$", RegexOptions.Compiled);

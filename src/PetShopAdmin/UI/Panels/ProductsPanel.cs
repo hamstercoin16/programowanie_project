@@ -4,7 +4,6 @@ using PetShopAdmin.UI.Forms;
 
 namespace PetShopAdmin.UI.Panels;
 
-/// <summary>Panel ewidencji asortymentu: karmy, akcesoria i leki.</summary>
 public class ProductsPanel : CrudPanelBase
 {
     private readonly ComboBox _category;

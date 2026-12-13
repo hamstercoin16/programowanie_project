@@ -3,7 +3,6 @@ using PetShopAdmin.Models;
 
 namespace PetShopAdmin.Data;
 
-/// <summary>Repozytorium historii ruchów magazynowych.</summary>
 public class StockMovementRepository : RepositoryBase<StockMovement>
 {
     public StockMovementRepository(DatabaseContext context) : base(context) { }

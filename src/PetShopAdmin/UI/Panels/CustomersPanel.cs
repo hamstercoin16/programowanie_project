@@ -4,7 +4,6 @@ using PetShopAdmin.UI.Forms;
 
 namespace PetShopAdmin.UI.Panels;
 
-/// <summary>Panel zarządzania klientami sklepu.</summary>
 public class CustomersPanel : CrudPanelBase
 {
     public override string Title => "Klienci";

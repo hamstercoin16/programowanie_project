@@ -3,7 +3,6 @@ using PetShopAdmin.Services;
 
 namespace PetShopAdmin.UI.Forms;
 
-/// <summary>Okno przyjęcia dostawy lub korekty stanu magazynowego produktu.</summary>
 public class StockOperationForm : EditFormBase
 {
     public enum Mode { Delivery, Correction }

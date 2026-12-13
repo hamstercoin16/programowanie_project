@@ -1,6 +1,5 @@
 namespace PetShopAdmin.Models;
 
-/// <summary>Klient sklepu składający zamówienia.</summary>
 public class Customer : EntityBase
 {
     public string FirstName { get; set; } = string.Empty;

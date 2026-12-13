@@ -2,10 +2,6 @@ using Microsoft.Data.Sqlite;
 
 namespace PetShopAdmin.Data;
 
-/// <summary>
-/// Odpowiada za połączenie z bazą SQLite, utworzenie schematu
-/// oraz wypełnienie bazy przykładowymi danymi przy pierwszym uruchomieniu.
-/// </summary>
 public class DatabaseContext
 {
     private readonly string _connectionString;
@@ -29,9 +25,6 @@ public class DatabaseContext
         return connection;
     }
 
-    /// <summary>
-    /// Wykonuje operację w jednej transakcji. W razie wyjątku zmiany są wycofywane.
-    /// </summary>
     public void ExecuteInTransaction(Action<SqliteConnection, SqliteTransaction> work)
     {
         using var connection = OpenConnection();
@@ -48,7 +41,6 @@ public class DatabaseContext
         }
     }
 
-    /// <summary>Tworzy tabele (jeśli nie istnieją) i ewentualnie dodaje dane przykładowe.</summary>
     public void Initialize(bool seedSampleData = true)
     {
         using var connection = OpenConnection();

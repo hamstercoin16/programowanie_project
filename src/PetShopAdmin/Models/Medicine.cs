@@ -1,6 +1,5 @@
 namespace PetShopAdmin.Models;
 
-/// <summary>Leki i preparaty weterynaryjne. Mogą wymagać recepty.</summary>
 public class Medicine : Product
 {
     public string ActiveSubstance { get; set; } = string.Empty;

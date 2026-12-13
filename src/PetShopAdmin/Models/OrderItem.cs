@@ -1,6 +1,5 @@
 namespace PetShopAdmin.Models;
 
-/// <summary>Pozycja zamówienia – produkt, ilość i cena z chwili złożenia zamówienia.</summary>
 public class OrderItem
 {
     public int Id { get; set; }
@@ -19,7 +18,6 @@ public class OrderItem
         }
     }
 
-    /// <summary>Cena jednostkowa brutto zapamiętana w chwili zamówienia.</summary>
     public decimal UnitPrice { get; set; }
 
     public decimal LineTotal => Math.Round(UnitPrice * Quantity, 2);

@@ -3,7 +3,6 @@ using PetShopAdmin.Models;
 
 namespace PetShopAdmin.Services;
 
-/// <summary>Zestaw wskaźników wyświetlanych na pulpicie.</summary>
 public record DashboardStats(
     int ProductCount,
     int LowStockCount,
@@ -13,7 +12,6 @@ public record DashboardStats(
     decimal MonthlyRevenue,
     decimal InventoryValue);
 
-/// <summary>Agreguje dane z wielu repozytoriów na potrzeby pulpitu.</summary>
 public class DashboardService
 {
     private readonly ProductRepository _products;

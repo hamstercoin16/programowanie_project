@@ -3,7 +3,6 @@ using PetShopAdmin.Services;
 
 namespace PetShopAdmin.UI.Forms;
 
-/// <summary>Formularz dodawania i edycji klienta.</summary>
 public class CustomerEditForm : EditFormBase
 {
     private readonly Customer _customer;

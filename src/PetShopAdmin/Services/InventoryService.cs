@@ -3,10 +3,6 @@ using PetShopAdmin.Models;
 
 namespace PetShopAdmin.Services;
 
-/// <summary>
-/// Logika biznesowa gospodarki magazynowej: przyjęcia dostaw, korekty stanów
-/// oraz raport produktów wymagających zamówienia u dostawcy.
-/// </summary>
 public class InventoryService
 {
     private readonly DatabaseContext _context;
@@ -20,7 +16,6 @@ public class InventoryService
         _movements = new StockMovementRepository(context);
     }
 
-    /// <summary>Przyjmuje dostawę towaru na magazyn i rejestruje ruch magazynowy.</summary>
     public void ReceiveDelivery(int productId, int quantity, string reference, DateTime? date = null)
     {
         var product = _products.GetById(productId) ?? throw new ValidationException("Produkt nie istnieje.");
@@ -39,7 +34,6 @@ public class InventoryService
         });
     }
 
-    /// <summary>Ustawia stan magazynowy na wartość z inwentaryzacji (korekta).</summary>
     public void AdjustStock(int productId, int countedQuantity, string reason)
     {
         if (countedQuantity < 0) throw new ValidationException("Stan po inwentaryzacji nie może być ujemny.");
@@ -62,7 +56,6 @@ public class InventoryService
 
     public IReadOnlyList<Product> GetProductsToReorder() => _products.GetLowStock();
 
-    /// <summary>Łączna wartość magazynu w cenach netto.</summary>
     public decimal GetInventoryValue() => _products.GetAll().Sum(p => p.Price * p.StockQuantity);
 
     public IReadOnlyList<StockMovement> GetRecentMovements(int count = 50) => _movements.GetRecent(count);

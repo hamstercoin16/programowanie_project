@@ -3,11 +3,6 @@ using PetShopAdmin.Services;
 
 namespace PetShopAdmin.UI.Forms;
 
-/// <summary>
-/// Abstrakcyjne okno dialogowe edycji rekordu. Buduje jednolity układ
-/// (nagłówek, pola formularza, komunikat błędu, przyciski Zapisz/Anuluj),
-/// a klasy pochodne dodają własne pola i implementują zapis danych.
-/// </summary>
 public abstract class EditFormBase : Form
 {
     private readonly TableLayoutPanel _fields;
@@ -59,7 +54,6 @@ public abstract class EditFormBase : Form
         Controls.Add(root);
     }
 
-    /// <summary>Zapisuje zmiany. Zgłoszenie <see cref="ValidationException"/> pozostawia okno otwarte.</summary>
     protected abstract void SaveChanges();
 
     private void Save()
@@ -81,7 +75,6 @@ public abstract class EditFormBase : Form
         }
     }
 
-    /// <summary>Dodaje wiersz formularza: etykietę i kontrolkę edycyjną.</summary>
     protected T AddField<T>(string label, T control) where T : Control
     {
         var l = new Label { Text = label, AutoSize = true, ForeColor = Theme.MutedText, Anchor = AnchorStyles.Left, Margin = new Padding(0, 8, 10, 4) };
@@ -95,7 +88,6 @@ public abstract class EditFormBase : Form
         return control;
     }
 
-    /// <summary>Pokazuje lub ukrywa pole razem z jego etykietą.</summary>
     protected void SetFieldVisible(Control control, bool visible)
     {
         control.Visible = visible;

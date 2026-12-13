@@ -3,7 +3,6 @@ using PetShopAdmin.UI.Forms;
 
 namespace PetShopAdmin.UI.Panels;
 
-/// <summary>Panel zarządzania dostawcami.</summary>
 public class SuppliersPanel : CrudPanelBase
 {
     public override string Title => "Dostawcy";

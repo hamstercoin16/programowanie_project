@@ -5,7 +5,6 @@ using PetShopAdmin.UI.Forms;
 
 namespace PetShopAdmin.UI.Panels;
 
-/// <summary>Panel realizacji zamówień klientów z podglądem pozycji zamówienia.</summary>
 public class OrdersPanel : CrudPanelBase
 {
     private readonly DataGridView _items;

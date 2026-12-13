@@ -3,13 +3,8 @@ using PetShopAdmin.UI.Panels;
 
 namespace PetShopAdmin.UI;
 
-/// <summary>
-/// Główne okno aplikacji: menu boczne, nagłówek z tytułem bieżącego widoku
-/// oraz obszar roboczy, w którym wyświetlane są panele modułów.
-/// </summary>
 public class MainForm : Form
 {
-    /// <summary>Moduły dostępne w menu bocznym.</summary>
     public enum Section { Dashboard, Products, Orders, Customers, Suppliers }
 
     private readonly AppServices _services;
@@ -28,7 +23,6 @@ public class MainForm : Form
         Size = new Size(1440, 860);
         StartPosition = FormStartPosition.CenterScreen;
 
-        // Menu boczne
         var sidebar = new Panel { Dock = DockStyle.Left, Width = 220, BackColor = Theme.Sidebar };
         var nav = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = new Padding(0, 10, 0, 0) };
         AddNavButton(nav, Section.Dashboard, "Pulpit");
@@ -50,7 +44,6 @@ public class MainForm : Form
         sidebar.Controls.Add(footer);
         sidebar.Controls.Add(logo);
 
-        // Nagłówek
         var header = new Panel { Dock = DockStyle.Top, Height = 64, BackColor = Theme.Surface, Padding = new Padding(20, 0, 20, 0) };
         _title = new Label { Dock = DockStyle.Fill, Font = Theme.Title, ForeColor = Theme.Text, TextAlign = ContentAlignment.MiddleLeft };
         var date = new Label
@@ -96,7 +89,6 @@ public class MainForm : Form
         _navButtons[section] = b;
     }
 
-    /// <summary>Tworzy (przy pierwszym użyciu) i wyświetla panel wybranego modułu.</summary>
     public void Navigate(Section section)
     {
         if (!_views.TryGetValue(section, out var view))
@@ -125,7 +117,7 @@ public class MainForm : Form
         if (view is IRefreshable r)
         {
             _title.Text = r.Title;
-            r.RefreshData(); // dane mogły zmienić się w innym module
+            r.RefreshData();
         }
     }
 }

@@ -3,33 +3,22 @@ using PetShopAdmin.Models;
 
 namespace PetShopAdmin.Data;
 
-/// <summary>
-/// Abstrakcyjne repozytorium realizujące wzorzec "metody szablonowej":
-/// wspólna logika CRUD jest zaimplementowana tutaj, a klasy pochodne
-/// dostarczają nazwę tabeli, listę kolumn oraz mapowanie rekordów na obiekty.
-/// </summary>
 public abstract class RepositoryBase<T> : IRepository<T> where T : EntityBase
 {
     protected DatabaseContext Context { get; }
 
     protected RepositoryBase(DatabaseContext context) => Context = context;
 
-    /// <summary>Nazwa tabeli w bazie danych.</summary>
     protected abstract string TableName { get; }
 
-    /// <summary>Zapytanie SELECT zwracające rekordy (może zawierać złączenia).</summary>
     protected virtual string SelectSql => $"SELECT * FROM {TableName}";
 
-    /// <summary>Alias tabeli głównej używany w klauzuli WHERE.</summary>
     protected virtual string IdColumn => "Id";
 
-    /// <summary>Domyślne sortowanie wyników.</summary>
     protected virtual string OrderBy => "Id";
 
-    /// <summary>Zamienia bieżący rekord czytnika na obiekt encji.</summary>
     protected abstract T Map(SqliteDataReader reader);
 
-    /// <summary>Zwraca słownik kolumna → wartość do zapisu w bazie.</summary>
     protected abstract IDictionary<string, object?> ToColumns(T entity);
 
     public virtual IReadOnlyList<T> GetAll()
@@ -74,13 +63,12 @@ public abstract class RepositoryBase<T> : IRepository<T> where T : EntityBase
         {
             cmd.ExecuteNonQuery();
         }
-        catch (SqliteException ex) when (ex.SqliteErrorCode == 19) // SQLITE_CONSTRAINT
+        catch (SqliteException ex) when (ex.SqliteErrorCode == 19)
         {
             throw new ValidationException("Nie można usunąć rekordu, ponieważ jest powiązany z innymi danymi (np. zamówieniami).");
         }
     }
 
-    /// <summary>Wstawia rekord w ramach podanego połączenia/transakcji i zwraca nowy identyfikator.</summary>
     protected int Insert(SqliteConnection connection, SqliteTransaction? tx, T entity)
     {
         var columns = ToColumns(entity);
@@ -134,7 +122,6 @@ public abstract class RepositoryBase<T> : IRepository<T> where T : EntityBase
         }
     }
 
-    // Pomocnicze metody odczytu wartości z rekordu
     protected static string GetString(SqliteDataReader r, string col)
         => r.IsDBNull(r.GetOrdinal(col)) ? string.Empty : r.GetString(r.GetOrdinal(col));
 

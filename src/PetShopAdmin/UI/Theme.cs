@@ -1,6 +1,5 @@
 namespace PetShopAdmin.UI;
 
-/// <summary>Wspólna paleta kolorów i czcionek interfejsu.</summary>
 public static class Theme
 {
     public static readonly Color Sidebar = Color.FromArgb(31, 58, 61);
@@ -23,7 +22,6 @@ public static class Theme
     public static readonly Font Big = new("Segoe UI Semibold", 20f);
     public static readonly Font Small = new("Segoe UI", 9f);
 
-    /// <summary>Tworzy przycisk w stylu aplikacji.</summary>
     public static Button CreateButton(string text, bool primary = false, bool danger = false)
     {
         var b = new Button
@@ -43,7 +41,6 @@ public static class Theme
         return b;
     }
 
-    /// <summary>Nadaje siatce danych jednolity wygląd.</summary>
     public static void StyleGrid(DataGridView g)
     {
         g.BackgroundColor = Surface;

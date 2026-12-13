@@ -3,10 +3,6 @@ using PetShopAdmin.Models;
 
 namespace PetShopAdmin.Data;
 
-/// <summary>
-/// Repozytorium produktów. Wszystkie typy produktów przechowywane są w jednej tabeli
-/// (dziedziczenie typu "single table"), a kolumna Category wskazuje konkretną klasę.
-/// </summary>
 public class ProductRepository : RepositoryBase<Product>
 {
     private static readonly string[] SpecificColumns =
@@ -46,8 +42,6 @@ public class ProductRepository : RepositoryBase<Product>
 
     protected override IDictionary<string, object?> ToColumns(Product p)
     {
-        // Najpierw wszystkie kolumny specyficzne ustawiamy na NULL, następnie
-        // nadpisujemy tymi, które zwraca dana podklasa (polimorfizm).
         var columns = new Dictionary<string, object?>
         {
             ["Category"] = (int)p.Category,
@@ -87,7 +81,6 @@ public class ProductRepository : RepositoryBase<Product>
     public IReadOnlyList<Product> GetLowStock()
         => GetAll().Where(p => p.IsLowStock).OrderBy(p => p.StockQuantity).ToList();
 
-    /// <summary>Zapisuje nowy stan magazynowy produktu w ramach transakcji.</summary>
     internal void UpdateStock(SqliteConnection connection, SqliteTransaction tx, int productId, int newQuantity)
     {
         using var cmd = connection.CreateCommand();

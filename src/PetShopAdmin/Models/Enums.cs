@@ -1,6 +1,5 @@
 namespace PetShopAdmin.Models;
 
-/// <summary>Kategoria asortymentu sklepu.</summary>
 public enum ProductCategory
 {
     Karma = 1,
@@ -8,7 +7,6 @@ public enum ProductCategory
     Leki = 3
 }
 
-/// <summary>Status realizacji zamówienia klienta.</summary>
 public enum OrderStatus
 {
     Nowe = 1,
@@ -18,7 +16,6 @@ public enum OrderStatus
     Anulowane = 5
 }
 
-/// <summary>Rodzaj ruchu magazynowego.</summary>
 public enum StockMovementType
 {
     Dostawa = 1,
@@ -27,7 +24,6 @@ public enum StockMovementType
     Korekta = 4
 }
 
-/// <summary>Gatunek zwierzęcia, dla którego przeznaczony jest produkt.</summary>
 public enum AnimalType
 {
     Pies = 1,
@@ -41,7 +37,6 @@ public enum AnimalType
 
 public static class EnumText
 {
-    /// <summary>Zwraca czytelną nazwę statusu zamówienia.</summary>
     public static string ToText(this OrderStatus s) => s switch
     {
         OrderStatus.Nowe => "Nowe",

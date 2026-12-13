@@ -4,11 +4,6 @@ using PetShopAdmin.UI.Forms;
 
 namespace PetShopAdmin.UI;
 
-/// <summary>
-/// Narzędzie pomocnicze do dokumentacji: uruchomione z parametrem
-/// <c>--screenshots &lt;katalog&gt;</c> tworzy bazę demonstracyjną i zapisuje
-/// zrzuty ekranu wszystkich widoków aplikacji do plików PNG.
-/// </summary>
 public static class ScreenshotTool
 {
     public static void Capture(string directory)

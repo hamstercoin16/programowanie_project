@@ -5,7 +5,6 @@ namespace PetShopAdmin;
 
 internal static class Program
 {
-    /// <summary>Punkt wejścia aplikacji.</summary>
     [STAThread]
     private static void Main(string[] args)
     {

@@ -1,6 +1,5 @@
 namespace PetShopAdmin.Models;
 
-/// <summary>Karma dla zwierząt. Posiada gramaturę, przeznaczenie i termin ważności.</summary>
 public class Food : Product
 {
     public AnimalType AnimalType { get; set; } = AnimalType.Pies;

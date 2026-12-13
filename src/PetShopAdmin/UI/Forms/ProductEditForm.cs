@@ -4,10 +4,6 @@ using PetShopAdmin.Services;
 
 namespace PetShopAdmin.UI.Forms;
 
-/// <summary>
-/// Formularz dodawania i edycji produktu. Zestaw widocznych pól zależy od
-/// konkretnej klasy produktu (karma, akcesorium, lek).
-/// </summary>
 public class ProductEditForm : EditFormBase
 {
     private Product _product;
@@ -33,7 +29,7 @@ public class ProductEditForm : EditFormBase
         _category = AddField("Kategoria", new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList });
         foreach (var c in Enum.GetValues<ProductCategory>()) _category.Items.Add(c);
         _category.SelectedItem = _product.Category;
-        _category.Enabled = _isNew; // typu istniejącego produktu nie można zmienić
+        _category.Enabled = _isNew;
         _category.SelectedIndexChanged += (_, _) => OnCategoryChanged();
 
         _name = AddField("Nazwa *", NewText(_product.Name));
@@ -76,7 +72,6 @@ public class ProductEditForm : EditFormBase
         }
     }
 
-    /// <summary>Wypełnia pola specyficzne dla klasy produktu.</summary>
     private void LoadSpecificFields()
     {
         _expiry.Value = DateTime.Today.AddMonths(12);

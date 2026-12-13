@@ -2,10 +2,6 @@ using PetShopAdmin.Data;
 
 namespace PetShopAdmin.Services;
 
-/// <summary>
-/// Prosty kontener usług aplikacji – tworzy jeden kontekst bazy danych
-/// i udostępnia repozytoria oraz serwisy formularzom interfejsu.
-/// </summary>
 public class AppServices
 {
     public DatabaseContext Database { get; }

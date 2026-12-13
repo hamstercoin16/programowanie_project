@@ -2,7 +2,6 @@ using PetShopAdmin.Models;
 
 namespace PetShopAdmin.Data;
 
-/// <summary>Generyczny kontrakt operacji CRUD dla encji.</summary>
 public interface IRepository<T> where T : EntityBase
 {
     IReadOnlyList<T> GetAll();

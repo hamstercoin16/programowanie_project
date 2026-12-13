@@ -3,7 +3,6 @@ using PetShopAdmin.Models;
 
 namespace PetShopAdmin.Data;
 
-/// <summary>Repozytorium klientów.</summary>
 public class CustomerRepository : RepositoryBase<Customer>
 {
     public CustomerRepository(DatabaseContext context) : base(context) { }

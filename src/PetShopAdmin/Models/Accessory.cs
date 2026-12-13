@@ -1,6 +1,5 @@
 namespace PetShopAdmin.Models;
 
-/// <summary>Akcesoria dla zwierząt (smycze, legowiska, zabawki, klatki itp.).</summary>
 public class Accessory : Product
 {
     public string Material { get; set; } = string.Empty;

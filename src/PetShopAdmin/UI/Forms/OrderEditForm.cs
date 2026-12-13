@@ -4,10 +4,6 @@ using PetShopAdmin.Services;
 
 namespace PetShopAdmin.UI.Forms;
 
-/// <summary>
-/// Formularz składania i edycji zamówienia klienta: wybór klienta,
-/// dodawanie pozycji z kontrolą dostępności towaru oraz podsumowanie wartości.
-/// </summary>
 public class OrderEditForm : EditFormBase
 {
     private readonly Order _order;
@@ -18,7 +14,6 @@ public class OrderEditForm : EditFormBase
     private readonly DataGridView _items;
     private readonly Label _total;
 
-    /// <summary>Dostępna ilość każdego produktu (stan + ilość już zarezerwowana w edytowanym zamówieniu).</summary>
     private readonly Dictionary<int, int> _available = new();
     private readonly Dictionary<int, Product> _products;
 
@@ -37,7 +32,6 @@ public class OrderEditForm : EditFormBase
         foreach (var c in services.Customers.GetAll()) _customer.Items.Add(c);
         _customer.SelectedItem = _customer.Items.OfType<Customer>().FirstOrDefault(c => c.Id == _order.CustomerId);
 
-        // Wiersz dodawania pozycji
         var addRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
         _product = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 420, DropDownWidth = 520 };
         foreach (var p in _products.Values.Where(p => _available[p.Id] > 0).OrderBy(p => p.Name))
@@ -66,14 +60,12 @@ public class OrderEditForm : EditFormBase
         RefreshItems();
     }
 
-    /// <summary>Element listy produktów z informacją o dostępności.</summary>
     private sealed record ProductChoice(Product Product, int Available)
     {
         public override string ToString()
             => $"{Product.Name}  •  {Theme.Money(Product.GrossPrice)}  •  dostępne: {Available} szt.";
     }
 
-    /// <summary>Dodaje pozycję do zamówienia (dla potrzeb zrzutów ekranu dostępna publicznie).</summary>
     public void AddLine(int? productId = null, int? quantity = null)
     {
         try

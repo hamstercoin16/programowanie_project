@@ -4,7 +4,6 @@ using PetShopAdmin.Services;
 
 namespace PetShopAdmin.UI.Panels;
 
-/// <summary>Pulpit z najważniejszymi wskaźnikami sklepu.</summary>
 public class DashboardPanel : UserControl, IRefreshable
 {
     private readonly AppServices _services;
@@ -89,7 +88,6 @@ public class DashboardPanel : UserControl, IRefreshable
     }
 }
 
-/// <summary>Kafelek pulpitu prezentujący pojedynczy wskaźnik.</summary>
 public class StatTile : Panel
 {
     public StatTile(string caption, string value, Color accent)

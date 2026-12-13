@@ -1,4 +1,3 @@
-# Build
 bin/
 obj/
 publish/
@@ -7,11 +6,9 @@ publish/
 .vscode/
 .idea/
 
-# Baza danych tworzona przy uruchomieniu
 *.db
 *.db-journal
 
-# LaTeX - pliki pomocnicze
 docs/*.aux
 docs/*.log
 docs/*.toc

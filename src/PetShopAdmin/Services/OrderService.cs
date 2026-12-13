@@ -4,10 +4,6 @@ using PetShopAdmin.Models;
 
 namespace PetShopAdmin.Services;
 
-/// <summary>
-/// Logika realizacji zamówień klientów. Każda operacja wykonywana jest w transakcji,
-/// dzięki czemu stany magazynowe i zamówienia pozostają spójne.
-/// </summary>
 public class OrderService
 {
     private readonly DatabaseContext _context;
@@ -26,7 +22,6 @@ public class OrderService
     public IReadOnlyList<Order> GetAll() => _orders.GetAll();
     public Order? GetById(int id) => _orders.GetById(id);
 
-    /// <summary>Składa nowe zamówienie: rezerwuje (zdejmuje) towar z magazynu i zapisuje zamówienie.</summary>
     public int CreateOrder(Order order)
     {
         order.EnsureValid();
@@ -44,10 +39,6 @@ public class OrderService
         return order.Id;
     }
 
-    /// <summary>
-    /// Aktualizuje zamówienie w statusie "Nowe": zwraca na stan poprzednie pozycje
-    /// i zdejmuje nowe.
-    /// </summary>
     public void UpdateOrder(Order order)
     {
         order.EnsureValid();
@@ -71,11 +62,10 @@ public class OrderService
         });
     }
 
-    /// <summary>Zmienia status zamówienia; anulowanie zwraca towar na magazyn.</summary>
     public void ChangeStatus(int orderId, OrderStatus newStatus)
     {
         var order = _orders.GetById(orderId) ?? throw new ValidationException("Zamówienie nie istnieje.");
-        order.ChangeStatus(newStatus); // reguły przejść w klasie Order
+        order.ChangeStatus(newStatus);
 
         _context.ExecuteInTransaction((conn, tx) =>
         {
@@ -85,7 +75,6 @@ public class OrderService
         });
     }
 
-    /// <summary>Usuwa zamówienie (tylko nowe lub anulowane). Nowe zamówienie zwraca towar na stan.</summary>
     public void DeleteOrder(int orderId)
     {
         var order = _orders.GetById(orderId) ?? throw new ValidationException("Zamówienie nie istnieje.");

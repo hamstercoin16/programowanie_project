@@ -3,14 +3,12 @@ using PetShopAdmin.Services;
 
 namespace PetShopAdmin.Data;
 
-/// <summary>Wypełnia pustą bazę przykładowymi danymi demonstracyjnymi.</summary>
 public class DataSeeder
 {
     private readonly DatabaseContext _context;
 
     public DataSeeder(DatabaseContext context) => _context = context;
 
-    /// <summary>Tworzy poprawny numer NIP z 9 cyfr, dopisując cyfrę kontrolną.</summary>
     private static string MakeNip(string nine)
     {
         int[] w = { 6, 5, 7, 2, 3, 4, 5, 6, 7 };

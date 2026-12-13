@@ -1,6 +1,5 @@
 namespace PetShopAdmin.Models;
 
-/// <summary>Wpis historii ruchów magazynowych (przyjęcia, wydania, zwroty).</summary>
 public class StockMovement : EntityBase
 {
     public int ProductId { get; set; }

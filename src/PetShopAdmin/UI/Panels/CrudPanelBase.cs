@@ -4,18 +4,12 @@ using PetShopAdmin.Services;
 
 namespace PetShopAdmin.UI.Panels;
 
-/// <summary>Kontrakt dla widoków, które można odświeżyć po zmianie danych.</summary>
 public interface IRefreshable
 {
     string Title { get; }
     void RefreshData();
 }
 
-/// <summary>
-/// Abstrakcyjny panel listy rekordów z paskiem narzędzi (Dodaj/Edytuj/Usuń/Odśwież)
-/// i wyszukiwarką. Klasy pochodne określają, jakie dane są wyświetlane
-/// i jak realizowane są poszczególne operacje CRUD (polimorfizm).
-/// </summary>
 public abstract class CrudPanelBase : UserControl, IRefreshable
 {
     private readonly FlowLayoutPanel _toolbar;
@@ -26,7 +20,6 @@ public abstract class CrudPanelBase : UserControl, IRefreshable
     protected DataGridView Grid { get; }
     protected Panel Body { get; }
 
-    /// <summary>Tytuł panelu wyświetlany w nagłówku okna.</summary>
     public abstract string Title { get; }
 
     protected string SearchText => _search.Text.Trim();
@@ -77,7 +70,6 @@ public abstract class CrudPanelBase : UserControl, IRefreshable
         Controls.Add(_toolbar);
     }
 
-    /// <summary>Dodaje do paska narzędzi dodatkowy przycisk (używane przez klasy pochodne).</summary>
     protected Button AddToolbarButton(string text, Action action)
     {
         var b = Theme.CreateButton(text);
@@ -86,7 +78,6 @@ public abstract class CrudPanelBase : UserControl, IRefreshable
         return b;
     }
 
-    /// <summary>Dodaje do paska narzędzi dowolną kontrolkę (np. filtr).</summary>
     protected void AddToolbarControl(Control c)
     {
         c.Margin = new Padding(0, 3, 8, 6);
@@ -102,13 +93,11 @@ public abstract class CrudPanelBase : UserControl, IRefreshable
         if (selected.HasValue) SelectById(selected.Value);
     }
 
-    /// <summary>Wczytuje dane do siatki (z uwzględnieniem filtra wyszukiwania).</summary>
     protected abstract void LoadData();
     protected abstract void AddItem();
     protected abstract void EditItem(int id);
     protected abstract void DeleteItem(int id);
 
-    /// <summary>Tekst pytania przed usunięciem rekordu.</summary>
     protected virtual string DeleteConfirmation(int id) => "Czy na pewno usunąć zaznaczony rekord?";
 
     private void EditSelected()
@@ -126,7 +115,6 @@ public abstract class CrudPanelBase : UserControl, IRefreshable
         RefreshData();
     }
 
-    /// <summary>Identyfikator zaznaczonego wiersza (ukryta kolumna Id).</summary>
     protected int? SelectedId =>
         (Grid.CurrentRow ?? (Grid.SelectedRows.Count > 0 ? Grid.SelectedRows[0] : null))?.DataBoundItem is DataRowView v
             ? (int)v["Id"]
@@ -144,10 +132,6 @@ public abstract class CrudPanelBase : UserControl, IRefreshable
         }
     }
 
-    /// <summary>
-    /// Wiąże kolekcję obiektów z siatką. Kolumny definiowane są przez pary
-    /// (nagłówek, funkcja pobierająca wartość); opcjonalnie można określić kolor wiersza.
-    /// </summary>
     protected void Bind<T>(IEnumerable<T> items, Func<T, int> id, Func<T, Color?>? rowColor,
         params (string Header, Func<T, object?> Value)[] columns)
     {
@@ -203,7 +187,6 @@ public abstract class CrudPanelBase : UserControl, IRefreshable
         if (Visible) ApplyRowColors();
     }
 
-    /// <summary>Pozwala klasom pochodnym dostosować szerokości kolumn.</summary>
     protected virtual void ConfigureColumns() { }
 
     protected void SetColumnWeight(string name, float weight)
@@ -218,7 +201,6 @@ public abstract class CrudPanelBase : UserControl, IRefreshable
     protected static void ShowInfo(string text)
         => MessageBox.Show(text, "Informacja", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-    /// <summary>Wykonuje akcję, prezentując błędy walidacji i bazy danych w oknie komunikatu.</summary>
     protected static void RunSafe(Action action)
     {
         try

@@ -3,10 +3,6 @@ using PetShopAdmin.Models;
 
 namespace PetShopAdmin.Data;
 
-/// <summary>
-/// Repozytorium zamówień. Zamówienie zapisywane jest razem z pozycjami
-/// w jednej transakcji bazy danych.
-/// </summary>
 public class OrderRepository : RepositoryBase<Order>
 {
     public OrderRepository(DatabaseContext context) : base(context) { }
@@ -41,7 +37,6 @@ public class OrderRepository : RepositoryBase<Order>
         ["Notes"] = o.Notes
     };
 
-    /// <summary>Pobiera zamówienia wraz z pozycjami.</summary>
     public override IReadOnlyList<Order> GetAll()
     {
         var orders = base.GetAll();
@@ -79,7 +74,6 @@ public class OrderRepository : RepositoryBase<Order>
         }
     }
 
-    /// <summary>Zapisuje nagłówek i pozycje zamówienia w transakcji przekazanej przez serwis.</summary>
     internal int InsertWithItems(SqliteConnection connection, SqliteTransaction tx, Order order)
     {
         order.Id = Insert(connection, tx, order);
@@ -105,7 +99,6 @@ public class OrderRepository : RepositoryBase<Order>
     internal void UpdateHeader(SqliteConnection connection, SqliteTransaction tx, Order order)
         => UpdateRow(connection, tx, order);
 
-    /// <summary>Usuwa wszystkie pozycje zamówienia (przy edycji zamówienia).</summary>
     internal void DeleteItems(SqliteConnection connection, SqliteTransaction tx, int orderId)
     {
         using var cmd = connection.CreateCommand();
@@ -140,7 +133,6 @@ public class OrderRepository : RepositoryBase<Order>
         cmd.ExecuteNonQuery();
     }
 
-    /// <summary>Suma wartości zamówień zrealizowanych/w toku z bieżącego miesiąca.</summary>
     public decimal GetMonthlyRevenue(DateTime month)
     {
         var from = new DateTime(month.Year, month.Month, 1);

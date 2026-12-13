@@ -3,7 +3,6 @@ using PetShopAdmin.Models;
 
 namespace PetShopAdmin.Data;
 
-/// <summary>Repozytorium dostawców.</summary>
 public class SupplierRepository : RepositoryBase<Supplier>
 {
     public SupplierRepository(DatabaseContext context) : base(context) { }
@@ -32,7 +31,6 @@ public class SupplierRepository : RepositoryBase<Supplier>
         ["Address"] = s.Address.Trim()
     };
 
-    /// <summary>Liczba produktów przypisanych do dostawcy.</summary>
     public int CountProducts(int supplierId)
     {
         using var connection = Context.OpenConnection();

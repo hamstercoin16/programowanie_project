@@ -2,7 +2,6 @@ using System.Text.RegularExpressions;
 
 namespace PetShopAdmin.Models;
 
-/// <summary>Dostawca asortymentu (hurtownia, producent).</summary>
 public class Supplier : EntityBase
 {
     private string _nip = string.Empty;
@@ -13,7 +12,6 @@ public class Supplier : EntityBase
     public string Phone { get; set; } = string.Empty;
     public string Address { get; set; } = string.Empty;
 
-    /// <summary>NIP przechowywany wyłącznie jako 10 cyfr (bez myślników i spacji).</summary>
     public string Nip
     {
         get => _nip;
@@ -22,7 +20,6 @@ public class Supplier : EntityBase
 
     public override string DisplayName => CompanyName;
 
-    /// <summary>Sprawdza sumę kontrolną numeru NIP.</summary>
     public static bool IsValidNip(string nip)
     {
         if (nip.Length != 10 || !nip.All(char.IsDigit)) return false;

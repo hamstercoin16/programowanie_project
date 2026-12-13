@@ -3,7 +3,6 @@ using PetShopAdmin.Services;
 
 namespace PetShopAdmin.UI.Forms;
 
-/// <summary>Formularz dodawania i edycji dostawcy.</summary>
 public class SupplierEditForm : EditFormBase
 {
     private readonly Supplier _supplier;

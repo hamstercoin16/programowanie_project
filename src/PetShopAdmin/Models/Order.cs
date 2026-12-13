@@ -1,9 +1,5 @@
 namespace PetShopAdmin.Models;
 
-/// <summary>
-/// Zamówienie klienta. Lista pozycji jest hermetyzowana – modyfikacja odbywa się
-/// tylko przez metody klasy, a zmiana statusu podlega regułom przejść.
-/// </summary>
 public class Order : EntityBase
 {
     private readonly List<OrderItem> _items = new();
@@ -22,10 +18,8 @@ public class Order : EntityBase
 
     public override string DisplayName => $"ZAM/{OrderDate:yyyy}/{Id:D5}";
 
-    /// <summary>Czy zamówienie można jeszcze edytować (pozycje, klient).</summary>
     public bool IsEditable => Status == OrderStatus.Nowe;
 
-    /// <summary>Dozwolone przejścia między statusami zamówienia.</summary>
     private static readonly Dictionary<OrderStatus, OrderStatus[]> Transitions = new()
     {
         [OrderStatus.Nowe] = new[] { OrderStatus.WRealizacji, OrderStatus.Anulowane },
@@ -46,7 +40,6 @@ public class Order : EntityBase
         Status = next;
     }
 
-    /// <summary>Przywraca status odczytany z bazy danych (z pominięciem reguł przejść).</summary>
     internal void RestoreStatus(OrderStatus status) => Status = status;
 
     public void AddItem(Product product, int quantity)
@@ -73,7 +66,6 @@ public class Order : EntityBase
         _items.RemoveAll(i => i.ProductId == productId);
     }
 
-    /// <summary>Dodaje pozycję odczytaną z bazy danych.</summary>
     internal void LoadItem(OrderItem item) => _items.Add(item);
 
     public override IReadOnlyList<string> Validate()

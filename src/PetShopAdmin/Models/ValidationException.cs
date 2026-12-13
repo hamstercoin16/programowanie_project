@@ -1,8 +1,5 @@
 namespace PetShopAdmin.Models;
 
-/// <summary>
-/// Wyjątek zgłaszany, gdy dane encji lub operacji biznesowej są niepoprawne.
-/// </summary>
 public class ValidationException : Exception
 {
     public IReadOnlyList<string> Errors { get; }
