@@ -21,3 +21,4 @@ docs/*.lot
 docs/*.synctex.gz
 docs/*.fls
 docs/*.fdb_latexmk
+docs/*.lol
